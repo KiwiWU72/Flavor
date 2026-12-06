@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>全光譜香料化學圖譜 V2</title>
-<script src="https://unpkg.com/react@18.2.0/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js"></script>
+<title>全光譜香料化學圖譜 V3</title>
+<script src="https://unpkg.com/react@18.2.0/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone@7.23.5/babel.min.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="spice-data.js"></script>
 <style>
 :root{--bg:#0F1117;--panel:#161B27;--card:#1E2535;--card2:#232B3E;--border:#2A3348;
   --txt:#E2E8F0;--txt2:#94A3B8;--muted:#64748B;--slate:#6B7FA3;}
@@ -27,6 +28,26 @@ select option{background:var(--card2)}
 @keyframes rp{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.4)}50%{box-shadow:0 0 0 10px rgba(220,38,38,0)}}
 @keyframes ap{0%,100%{box-shadow:0 0 0 0 rgba(217,119,6,.4)}50%{box-shadow:0 0 0 10px rgba(217,119,6,0)}}
 .rp{animation:rp 1.6s ease-in-out infinite}.ap{animation:ap 1.6s ease-in-out infinite}
+.term{border-bottom:1px dotted var(--muted);cursor:help}
+.grid-con{display:grid;grid-template-columns:1fr 1fr 1fr 1.2fr;gap:14px}
+.grid-side{display:grid;grid-template-columns:1fr 375px;gap:15px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chip{display:inline-block;font-size:.62rem;padding:1px 7px;border-radius:10px;background:rgba(42,51,72,.8);color:var(--txt2);margin:0 4px 4px 0}
+.inp{background:var(--card2);color:var(--txt);border:1px solid var(--border);border-radius:7px;padding:6px 9px;font-size:.8rem;width:100%;outline:none}
+.btn{background:var(--card2);color:var(--txt);border:1px solid var(--border);border-radius:7px;padding:6px 12px;font-size:.75rem;cursor:pointer}
+.btn.on{border-color:#8BA3C7;color:#8BA3C7;background:rgba(107,127,163,.18)}
+.note{font-size:.66rem;color:var(--muted);background:rgba(217,119,6,.07);border:1px dashed rgba(217,119,6,.35);border-radius:7px;padding:6px 10px;line-height:1.7}
+.tabbar{display:flex;gap:3px;flex-wrap:wrap}
+.scroll-x{overflow-x:auto}
+@media (max-width:700px){.scroll-x>svg{min-width:640px}}
+@media (max-width:900px){
+  .grid-con{grid-template-columns:1fr 1fr}
+  .grid-side,.grid-2{grid-template-columns:1fr}
+  .hide-sm{display:none}
+}
+@media (max-width:560px){.grid-con{grid-template-columns:1fr}.tab{padding:5px 8px;font-size:.7rem}}
 </style>
 </head>
 <body>
@@ -59,7 +80,7 @@ const FLAVOR_DB = [
   {id:"ethylMaltol",      zh:"乙基麥芽酚",      en:"Ethyl Maltol",       cas:"4940-11-8",  grp:"furanone", otv:80,    vp:5.2,    logP:0.49,  lim:300,  conc:50,  price:380,  profile:"焦糖、棉花糖",       tstab:.88, col:"#C49A6C"},
   {id:"isoamylAcetate",   zh:"乙酸異戊酯",      en:"Isoamyl Acetate",    cas:"123-92-2",   grp:"ester",    otv:2.0,   vp:667,    logP:2.26,  lim:100,  conc:10,  price:120,  profile:"香蕉、梨子",         tstab:.30, col:"#8BA88A"},
   {id:"benzaldehyde",     zh:"苯甲醛",          en:"Benzaldehyde",       cas:"100-52-7",   grp:"aldehyde", otv:350,   vp:133,    logP:1.48,  lim:50,   conc:5,   price:180,  profile:"苦杏仁、櫻桃",       tstab:.70, col:"#9B8FA3"},
-  {id:"diacetyl",         zh:"雙乙醯",          en:"Diacetyl",           cas:"431-03-8",   grp:"ketone",   otv:0.005, vp:5466,   logP:-1.34, lim:5,    conc:0.5, price:320,  profile:"奶油、乳脂",         tstab:.40, col:"#C4A882"},
+  {id:"diacetyl",         zh:"雙乙醯",          en:"Diacetyl",           cas:"431-03-8",   grp:"ketone",   otv:0.005, vp:5466,   logP:-1.34, lim:5,    conc:0.5, price:320,  profile:"奶油、乳脂",         tstab:.40, col:"#C4A882", note:"⚠ 吸入毒性：粉體與加熱揮發環境需防護；歐盟電子菸禁用，部分品牌要求「不含雙乙醯」。替代品需另評估（2,3-戊二酮也有類似疑慮）。"},
   {id:"citral",           zh:"檸檬醛",          en:"Citral",             cas:"5392-40-5",  grp:"aldehyde", otv:32,    vp:36,     logP:3.45,  lim:200,  conc:15,  price:520,  profile:"檸檬、萊姆",         tstab:.50, col:"#C4C470"},
   {id:"geraniol",         zh:"香葉醇",          en:"Geraniol",           cas:"106-24-1",   grp:"terpene",  otv:75,    vp:3.5,    logP:3.56,  lim:500,  conc:10,  price:2200, profile:"玫瑰、荔枝、花蜜",   tstab:.60, col:"#A88AA8"},
   {id:"gammaNonalactone", zh:"γ-壬內酯",        en:"γ-Nonalactone",      cas:"104-61-0",   grp:"lactone",  otv:30,    vp:3.2,    logP:2.98,  lim:150,  conc:8,   price:4500, profile:"椰子、水蜜桃",       tstab:.82, col:"#8AA8A8"},
@@ -83,8 +104,11 @@ const APPS = [
   {id:"retort", label:"鐵罐121°C後殺",icon:"🥫",desc:"121°C/20min"},
   {id:"baking", label:"高溫烘焙",     icon:"🍞",desc:"180~220°C"},
   {id:"frozen", label:"冷凍冰淇淋",   icon:"🍦",desc:"-18°C"},
+  {id:"fry",    label:"油炸零食",     icon:"🍟",desc:"160~190°C 數分鐘"},
+  {id:"extrude",label:"擠壓膨發",     icon:"🌽",desc:"120~180°C 短時高壓"},
 ];
 
+const HOT_APPS=["retort","baking","fry","extrude"];
 const GC={furanone:"#A87BA8",ester:"#7A9E87",terpene:"#6B7FA3",aldehyde:"#A89B7A",alcohol:"#5A8A8A",lactone:"#8AA8A8",ketone:"#C4A882",phenol:"#A87858"};
 const GL={furanone:"呋喃酮",ester:"酯類",terpene:"萜醇",aldehyde:"醛類",alcohol:"醇類",lactone:"內酯",ketone:"酮類",phenol:"酚類"};
 
@@ -97,11 +121,11 @@ const SLIDERS5 = [
 ];
 
 const BASE_RET = {
-  furaneol:     {tea:.85,chilled:.90,pet:.80,retort:.75,baking:.60,frozen:.92},
-  ethylButyrate:{tea:.70,chilled:.85,pet:.55,retort:.18,baking:.12,frozen:.88},
-  linalool:     {tea:.72,chilled:.88,pet:.62,retort:.32,baking:.28,frozen:.90},
-  vanillin:     {tea:.90,chilled:.93,pet:.86,retort:.80,baking:.72,frozen:.94},
-  cis3Hexenol:  {tea:.58,chilled:.76,pet:.42,retort:.14,baking:.09,frozen:.82},
+  furaneol:     {tea:.85,chilled:.90,pet:.80,retort:.75,baking:.60,frozen:.92,fry:.66,extrude:.62},
+  ethylButyrate:{tea:.70,chilled:.85,pet:.55,retort:.18,baking:.12,frozen:.88,fry:.15,extrude:.10},
+  linalool:     {tea:.72,chilled:.88,pet:.62,retort:.32,baking:.28,frozen:.90,fry:.33,extrude:.25},
+  vanillin:     {tea:.90,chilled:.93,pet:.86,retort:.80,baking:.72,frozen:.94,fry:.76,extrude:.70},
+  cis3Hexenol:  {tea:.58,chilled:.76,pet:.42,retort:.14,baking:.09,frozen:.82,fry:.12,extrude:.08},
 };
 
 const HK={ester:.045,alcohol:.018,terpene:.012,aldehyde:.008,furanone:.005,lactone:.025,ketone:.010,phenol:.006};
@@ -363,6 +387,9 @@ function App() {
   const [pH,setPH]     = useState(4.0);
   const [shelf,setShelf]   = useState(6);
   const [conOpen,setConOpen] = useState(true);
+  const [bomMax,setBomMax] = useState(1.5);
+  const [mode,setMode] = useState("sales");
+  const [tabKey,setTabKey] = useState("map");
   const setS = useCallback((id,v)=>setSLV(p=>({...p,[id]:Number(v)})),[]);
 
   const sol = useMemo(()=>SOLVENT_DB.find(s=>s.id===solId)||SOLVENT_DB[0],[solId]);
@@ -377,10 +404,11 @@ function App() {
   const bevCost  = useMemo(()=>fragCost*(endPct/100),[fragCost,endPct]);
 
   const estPpm = useMemo(()=>{
-    const o={};
-    SLIDERS5.forEach(x=>{const c=FLAVOR_DB.find(f=>f.id===x.id);if(c)o[x.id]=(SLV[x.id]/100)*c.conc*2;});
+    // 終端 ppm = 單體在香精配方中的占比 × 單體占香精% × 終端添加% × 10^6
+    const o={},tot=SLIDERS5.reduce((s,x)=>s+SLV[x.id],0)||1;
+    SLIDERS5.forEach(x=>{o[x.id]=(SLV[x.id]/tot)*(aromaPct/100)*(endPct/100)*1e6;});
     return o;
-  },[SLV]);
+  },[SLV,aromaPct,endPct]);
 
   const wLogP = useMemo(()=>{
     const tot=SLIDERS5.reduce((s,x)=>s+SLV[x.id],0);
@@ -408,7 +436,7 @@ function App() {
       const phF=pH<4?Math.pow(10,(4-pH)*.38):1;
       const kE=k0*phF*sol.hydM;
       r*=Math.exp(-kE*shelf);
-      if(sol.id==="ethanol"&&(app==="retort"||app==="baking")) r*=.5;
+      if(sol.id==="ethanol"&&HOT_APPS.includes(app)) r*=.5;
       if(sol.id==="mct") r=Math.min(r*1.18,base*1.05);
     }
     r=Math.max(0,Math.min(1,r));
@@ -430,10 +458,10 @@ function App() {
       al.push({id:"butyric",sev:"danger",title:"降解異味警報",
         msg:"丁酸乙酯在高溫/常溫長期水解下將釋放丁酸 (Butyric acid)，具強烈嘔吐異味。建議替換大分子酯類（γ-壬內酯）。",
         fix:"替換：γ-壬內酯、鄰氨基苯甲酸甲酯"});
-    if(SLV.vanillin>30&&["retort","baking"].includes(app))
+    if(SLV.vanillin>30&&HOT_APPS.includes(app))
       al.push({id:"schiff",sev:"danger",title:"基質鍵結褐變警報",
         msg:"醛類與蛋白質發生席夫鹼反應 (Schiff Base)，導致變色與香氣不可逆喪失。",
-        fix:"改用：乙基香草醛 (Ethyl Vanillin)"});
+        fix:"降低香草醛用量（乙基香草醛強度約 3 倍可減量，但同為醛類仍會反應）、改用包埋型或於加熱後段添加"});
     if(wLogP>2.20&&["tea","pet"].includes(app))
       al.push({id:"phase",sev:"warning",title:"相分離白濁警報",
         msg:`加權 Log P = ${wLogP.toFixed(2)}，親脂性單體超載，PET 清澄飲料易產生白濁或浮油。`,
@@ -441,22 +469,30 @@ function App() {
     SLIDERS5.forEach(x=>{
       const c=FLAVOR_DB.find(f=>f.id===x.id);
       if(c&&estPpm[x.id]>c.lim)
-        al.push({id:`reg_${x.id}`,sev:"fatal",title:`法規超標：${x.zh}`,
-          msg:`${x.zh} 估算 ${estPpm[x.id].toFixed(1)} ppm，超過 FEMA/EFSA 上限 ${c.lim} ppm！`,
-          fix:"立即降低用量或諮詢法規部門"});
+        al.push({id:`reg_${x.id}`,sev:"fatal",title:`超出參考用量：${x.zh}`,
+          msg:`${x.zh} 估算終端 ${estPpm[x.id].toFixed(1)} ppm，高於業界參考用量上限 ${c.lim} ppm。此參考值類似 FEMA GRAS 的一般/最高用量，並非法定上限；各國法規（台灣食品添加物使用範圍及限量、越南衛生部規定、歐盟等）請另查。`,
+          fix:"降低用量，或請法規部門確認目標市場規定"});
     });
     if(SLV.ethylButyrate>20&&pH<3.5&&shelf>3)
       al.push({id:"phbomb",sev:"danger",title:"經時異味炸彈警報",
         msg:`酸性催化水解（pH ${pH.toFixed(1)}）將在第 ${critMonth} 個月突破閾值，丁酸嘔吐味將無可避免！`,
         fix:"微膠囊包埋技術 / 改用 γ-壬內酯替代"});
-    if(bevCost>1.5)
+    if(bevCost>bomMax)
       al.push({id:"bom",sev:"warning",title:"BOM 成本超標警報",
-        msg:`終端飲料成本 ${bevCost.toFixed(2)} NTD/L 超過商業閾值 1.5 NTD/L，侵蝕終端毛利。`,
+        msg:`終端飲料成本 ${bevCost.toFixed(2)} NTD/L 超過你設定的警戒值 ${bomMax.toFixed(2)} NTD/L，侵蝕終端毛利。`,
         fix:"降低芳樟醇比例 / 改用合成單體"});
     return al;
-  },[SLV,app,wLogP,estPpm,pH,shelf,bevCost,critMonth]);
+  },[SLV,app,wLogP,estPpm,pH,shelf,bevCost,critMonth,bomMax]);
 
   const TABS=["底層物質光譜","配方雷達引擎","存活率矩陣","致命風險警示","賦形劑動力學"];
+  const SALES_TABS=[
+    {k:"map",  t:"應用地圖"},
+    {k:"food", t:"食品應用"},
+    {k:"ind",  t:"跨產業機會"},
+    {k:"spice",t:"辛香料圖鑑"},
+    {k:"tools",t:"業務工具"},
+    {k:"gloss",t:"名詞白話"},
+  ];
   const appObj=APPS.find(a=>a.id===app);
   const phFactor=pH<4?Math.pow(10,(4-pH)*.38).toFixed(1):"1.0";
 
@@ -467,22 +503,28 @@ function App() {
           <div style={{display:"flex",alignItems:"center",gap:10}}>
             <div style={{width:32,height:32,borderRadius:7,background:"linear-gradient(135deg,#6B7FA3,#8B7BA8)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>🧪</div>
             <div>
-              <div style={{fontSize:".87rem",fontWeight:700}}>全光譜香料化學圖譜 V2</div>
-              <div style={{fontSize:".57rem",color:"var(--muted)",letterSpacing:".1em"}}>BOM COST · pH KINETICS · RELEASE DYNAMICS</div>
+              <div style={{fontSize:".87rem",fontWeight:700}}>全光譜香料化學圖譜 V3</div>
+              <div className="hide-sm" style={{fontSize:".57rem",color:"var(--muted)",letterSpacing:".1em"}}>SPICE APPLICATIONS · BOM COST · pH KINETICS · RELEASE DYNAMICS</div>
             </div>
           </div>
           <div style={{display:"flex",gap:9,alignItems:"center"}}>
-            {alerts.length>0&&<div style={{background:"rgba(220,38,38,.12)",border:"1px solid rgba(220,38,38,.35)",borderRadius:6,padding:"4px 10px"}} className="rp">
+            <div style={{display:"flex",gap:4}}>
+              <button className={`btn${mode==="sales"?" on":""}`} onClick={()=>setMode("sales")}>入門／業務</button>
+              <button className={`btn${mode==="rd"?" on":""}`} onClick={()=>setMode("rd")}>研發進階</button>
+            </div>
+            {mode==="rd"&&alerts.length>0&&<div style={{background:"rgba(220,38,38,.12)",border:"1px solid rgba(220,38,38,.35)",borderRadius:6,padding:"4px 10px"}} className="rp">
               <span style={{color:"#F87171",fontSize:".72rem",fontWeight:700}}>⚠ {alerts.length} 警報</span>
             </div>}
-            <span style={{fontSize:".65rem",color:"var(--muted)"}}>pH {pH.toFixed(1)} · {shelf}M · {sol.name.split(" ")[0]}</span>
+            {mode==="rd"&&<span className="hide-sm" style={{fontSize:".65rem",color:"var(--muted)"}}>pH {pH.toFixed(1)} · {shelf}M · {sol.name.split(" ")[0]}</span>}
           </div>
         </div>
       </header>
 
       <div style={{background:"var(--panel)",borderBottom:"1px solid var(--border)",padding:"5px 18px"}}>
-        <div style={{maxWidth:1440,margin:"0 auto",display:"flex",gap:3}}>
-          {TABS.map((t,i)=>(
+        <div className="tabbar" style={{maxWidth:1440,margin:"0 auto"}}>
+          {mode==="sales"&&SALES_TABS.map(x=>(
+            <button key={x.k} className={`tab${tabKey===x.k?" on":""}`} onClick={()=>setTabKey(x.k)}>{x.t}</button>))}
+          {mode==="rd"&&TABS.map((t,i)=>(
             <button key={i} className={`tab${tab===i?" on":""}`} onClick={()=>setTab(i)} style={{position:"relative"}}>
               {i===3&&alerts.length>0&&<span style={{position:"absolute",top:3,right:3,width:6,height:6,borderRadius:"50%",background:"#DC2626"}} className="rp"/>}
               {"模塊"+"一二三四五"[i]}：{t}
@@ -491,13 +533,13 @@ function App() {
       </div>
 
       {/* Lab Console */}
-      <div style={{background:"linear-gradient(135deg,rgba(30,37,53,.97),rgba(22,27,39,.97))",borderBottom:"1px solid var(--border)"}}>
+      {mode==="rd"&&<div style={{background:"linear-gradient(135deg,rgba(30,37,53,.97),rgba(22,27,39,.97))",borderBottom:"1px solid var(--border)"}}>
         <div style={{maxWidth:1440,margin:"0 auto",padding:"0 18px"}}>
           <button onClick={()=>setConOpen(o=>!o)} style={{display:"flex",alignItems:"center",gap:8,padding:"7px 0",background:"none",border:"none",cursor:"pointer",width:"100%"}}>
             <span style={{fontSize:".57rem",fontWeight:700,letterSpacing:".15em",color:"var(--slate)"}}>⚗ R&D 實驗室環境變數控制台</span>
             <span style={{marginLeft:"auto",color:"var(--muted)",fontSize:".73rem"}}>{conOpen?"▲":"▼"}</span>
           </button>
-          {conOpen&&<div style={{paddingBottom:14,display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1.2fr",gap:14}}>
+          {conOpen&&<div className="grid-con" style={{paddingBottom:14}}>
             <div style={{display:"flex",flexDirection:"column",gap:11}}>
               <div className="lbl" style={{marginBottom:1}}>化學環境</div>
               {[
@@ -528,6 +570,7 @@ function App() {
               {[
                 {label:"單體佔香精比例",val:`${aromaPct}% 單體`,min:5,max:60,step:1,cur:aromaPct,set:setAromaPct},
                 {label:"終端飲料添加量",val:`${endPct.toFixed(2)}%`,min:.02,max:.5,step:.01,cur:endPct,set:setEndPct},
+                {label:"飲料成本警戒值 (NTD/L)",val:bomMax.toFixed(2),min:.2,max:5,step:.1,cur:bomMax,set:setBomMax},
               ].map(({label,val,min,max,step,cur,set})=>(
                 <div key={label}>
                   <div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}>
@@ -561,40 +604,46 @@ function App() {
                   <div style={{fontSize:".6rem",color:"var(--muted)",marginBottom:3}}>{label}</div>
                   <div style={{fontSize:"1.5rem",fontWeight:900,color:col,fontVariantNumeric:"tabular-nums"}}>{val}</div>
                 </div>))}
-              <div style={{background:bevCost>1.5?"rgba(220,38,38,.09)":"rgba(15,17,23,.6)",borderRadius:9,padding:"10px 14px",
-                border:`1px solid ${bevCost>1.5?"rgba(220,38,38,.4)":"var(--border)"}`,transition:"all .3s"}}
-                className={bevCost>1.5?"ap":""}>
-                <div style={{fontSize:".6rem",color:bevCost>1.5?"#FCD34D":"var(--muted)",marginBottom:3}}>
-                  {bevCost>1.5?"⚠ ":""}終端飲料應用成本
+              <div style={{background:bevCost>bomMax?"rgba(220,38,38,.09)":"rgba(15,17,23,.6)",borderRadius:9,padding:"10px 14px",
+                border:`1px solid ${bevCost>bomMax?"rgba(220,38,38,.4)":"var(--border)"}`,transition:"all .3s"}}
+                className={bevCost>bomMax?"ap":""}>
+                <div style={{fontSize:".6rem",color:bevCost>bomMax?"#FCD34D":"var(--muted)",marginBottom:3}}>
+                  {bevCost>bomMax?"⚠ ":""}終端飲料應用成本（價格為示意值）
                 </div>
                 <div style={{fontSize:"1.85rem",fontWeight:900,fontVariantNumeric:"tabular-nums",
-                  color:bevCost>2?"#F87171":bevCost>1.5?"#FCD34D":"#7A9E87"}}>
+                  color:bevCost>bomMax*1.33?"#F87171":bevCost>bomMax?"#FCD34D":"#7A9E87"}}>
                   {bevCost.toFixed(3)}<span style={{fontSize:".7rem",color:"var(--muted)",fontWeight:400}}> NTD/L</span>
                 </div>
                 <div style={{marginTop:5,height:3,borderRadius:2,background:"rgba(0,0,0,.3)"}}>
-                  <div style={{height:"100%",width:`${Math.min(bevCost/3*100,100)}%`,
-                    background:bevCost>2?"#DC2626":bevCost>1.5?"#D97706":"#7A9E87",borderRadius:2,transition:"width .3s"}}/>
+                  <div style={{height:"100%",width:`${Math.min(bevCost/(bomMax*2)*100,100)}%`,
+                    background:bevCost>bomMax*1.33?"#DC2626":bevCost>bomMax?"#D97706":"#7A9E87",borderRadius:2,transition:"width .3s"}}/>
                 </div>
                 <div style={{display:"flex",justifyContent:"space-between",marginTop:2}}>
                   <span style={{fontSize:".57rem",color:"var(--muted)"}}>0</span>
-                  <span style={{fontSize:".57rem",color:"#D97706"}}>1.5 警戒</span>
-                  <span style={{fontSize:".57rem",color:"var(--muted)"}}>3.0</span>
+                  <span style={{fontSize:".57rem",color:"#D97706"}}>{bomMax.toFixed(2)} 警戒</span>
+                  <span style={{fontSize:".57rem",color:"var(--muted)"}}>{(bomMax*2).toFixed(1)}</span>
                 </div>
               </div>
             </div>
           </div>}
         </div>
-      </div>
+      </div>}
 
-      <main style={{maxWidth:1440,margin:"0 auto",padding:"18px",paddingBottom:alerts.length>0?76:18}}>
-        {tab===0&&<Tab1/>}
-        {tab===1&&<Tab2 SLV={SLV} setS={setS} radar={radar} wLogP={wLogP} estPpm={estPpm} aromaCost={aromaCost}/>}
-        {tab===2&&<Tab3 retention={retention} app={app} setApp={setApp} appObj={appObj} pH={pH} shelf={shelf} sol={sol}/>}
-        {tab===3&&<Tab4 alerts={alerts} SLV={SLV} appObj={appObj} wLogP={wLogP} bevCost={bevCost}/>}
-        {tab===4&&<Tab5/>}
+      <main style={{maxWidth:1440,margin:"0 auto",padding:"18px",paddingBottom:mode==="rd"&&alerts.length>0?76:18}}>
+        {mode==="sales"&&tabKey==="map"&&<SalesMap/>}
+        {mode==="sales"&&tabKey==="food"&&<FoodTab/>}
+        {mode==="sales"&&tabKey==="ind"&&<IndustryTab/>}
+        {mode==="sales"&&tabKey==="spice"&&<SpiceTab/>}
+        {mode==="sales"&&tabKey==="tools"&&<ToolsTab/>}
+        {mode==="sales"&&tabKey==="gloss"&&<GlossaryTab/>}
+        {mode==="rd"&&tab===0&&<Tab1/>}
+        {mode==="rd"&&tab===1&&<Tab2 SLV={SLV} setS={setS} radar={radar} wLogP={wLogP} estPpm={estPpm} aromaCost={aromaCost}/>}
+        {mode==="rd"&&tab===2&&<Tab3 retention={retention} app={app} setApp={setApp} appObj={appObj} pH={pH} shelf={shelf} sol={sol}/>}
+        {mode==="rd"&&tab===3&&<Tab4 alerts={alerts} SLV={SLV} appObj={appObj} wLogP={wLogP} bevCost={bevCost} bomMax={bomMax}/>}
+        {mode==="rd"&&tab===4&&<Tab5/>}
       </main>
 
-      {alerts.length>0&&tab!==3&&(
+      {mode==="rd"&&alerts.length>0&&tab!==3&&(
         <div style={{position:"fixed",bottom:0,left:0,right:0,background:"rgba(15,17,23,.96)",
           borderTop:"1px solid rgba(220,38,38,.3)",padding:"7px 18px",backdropFilter:"blur(8px)",zIndex:999}}>
           <div style={{maxWidth:1440,margin:"0 auto",display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
@@ -625,7 +674,8 @@ function Tab1() {
       <div style={{marginBottom:13}}>
         <div className="lbl" style={{marginBottom:3}}>Module 01 · Volatility vs OTV Spectrum</div>
         <h2 style={{fontSize:"1.15rem",fontWeight:700}}>底層物質光譜圖</h2>
-        <p style={{fontSize:".72rem",color:"var(--muted)",marginTop:3}}>X：蒸氣壓對數 · Y：OTV對數 · 氣泡：應用濃度 · Hover 查看分子資訊</p>
+        <p style={{fontSize:".72rem",color:"var(--muted)",marginTop:3}}>X：<T k="VP 蒸氣壓">蒸氣壓</T>對數（越右越容易揮發） · Y：<T k="OTV 氣味閾值">OTV</T>對數（越下面越少量就聞得到） · 氣泡：應用濃度 · Hover 查看分子資訊</p>
+        <div className="note" style={{marginTop:6}}>價格為示意值，未區分天然／合成來源，請以最新報價更新。「上限」為業界參考用量，不是法定上限。</div>
       </div>
       <div className="card" style={{padding:17}}>
         <div style={{display:"flex",gap:11,flexWrap:"wrap",marginBottom:11}}>
@@ -648,8 +698,9 @@ function Tab1() {
                   <span style={{fontSize:".56rem",padding:"1px 5px",borderRadius:3,background:"rgba(42,51,72,.8)",color:"var(--muted)"}}>{GL[c.grp]}</span>
                 </div>
                 <div style={{fontSize:".62rem",color:"var(--muted)",marginBottom:5}}>{c.en} · {c.price.toLocaleString()} NTD/kg</div>
+                {c.note&&<div style={{fontSize:".6rem",color:"#FCD34D",marginBottom:5,lineHeight:1.6}}>{c.note}</div>}
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:3}}>
-                  {[["OTV",c.otv],["LogP",c.logP],["上限",`${c.lim}p`],["VP",c.vp]].map(([k,v])=>(
+                  {[["OTV",c.otv],["LogP",c.logP],["參考上限",`${c.lim}p`],["VP",c.vp]].map(([k,v])=>(
                     <div key={k} style={{background:"var(--bg)",borderRadius:3,padding:"2px 4px",textAlign:"center"}}>
                       <div style={{fontSize:".5rem",color:"var(--muted)"}}>{k}</div>
                       <div style={{fontSize:".64rem",color:"var(--txt2)",fontWeight:600}}>{v}</div>
@@ -670,8 +721,9 @@ function Tab2({SLV,setS,radar,wLogP,estPpm,aromaCost}) {
       <div style={{marginBottom:13}}>
         <div className="lbl" style={{marginBottom:3}}>Module 02 · Interactive Formula Radar Engine</div>
         <h2 style={{fontSize:"1.15rem",fontWeight:700}}>動態配方雷達圖與算力引擎</h2>
+        <div className="note" style={{marginTop:6}}>雷達分數、協同與遮蔽規則為示意模型，用於說明概念，不是感官實測。ppm 會隨控制台的「單體占香精比例」與「終端添加量」一起變動。</div>
       </div>
-      <div style={{display:"grid",gridTemplateColumns:"1fr 375px",gap:15}}>
+      <div className="grid-side">
         <div style={{display:"flex",flexDirection:"column",gap:11}}>
           {SLIDERS5.map(x=>{
             const c=FLAVOR_DB.find(f=>f.id===x.id);
@@ -689,7 +741,7 @@ function Tab2({SLV,setS,radar,wLogP,estPpm,aromaCost}) {
                   </div>
                   <div style={{textAlign:"right"}}>
                     <div style={{fontSize:"1.3rem",fontWeight:800,color:pct>=50?"#8BA3C7":"var(--txt)",fontVariantNumeric:"tabular-nums"}}>{pct}<span style={{fontSize:".7rem",color:"var(--muted)",fontWeight:400}}>%</span></div>
-                    <div style={{fontSize:".59rem",color:over?"#F87171":"var(--muted)"}}>≈{ppm}ppm {over?"⛔超標":`/${c?.lim}限`}</div>
+                    <div style={{fontSize:".59rem",color:over?"#F87171":"var(--muted)"}}>≈{ppm}ppm {over?"⚠ 超出參考":`/ 參考 ${c?.lim}`}</div>
                   </div>
                 </div>
                 <input type="range" min="0" max="100" value={pct} onChange={e=>setS(x.id,e.target.value)}/>
@@ -752,6 +804,7 @@ function Tab3({retention,app,setApp,appObj,pH,shelf,sol}) {
       <div style={{marginBottom:13}}>
         <div className="lbl" style={{marginBottom:3}}>Module 03 · Retention Matrix (pH × Kinetics)</div>
         <h2 style={{fontSize:"1.15rem",fontWeight:700}}>終端應用存活率矩陣</h2>
+        <div className="note" style={{marginTop:6,marginBottom:4}}>存活率、水解速率與 pH 倍數為示意模型，用來比較趨勢；實際數值需以加速保存試驗與 GC 分析確認。</div>
         <div style={{display:"flex",gap:7,marginTop:4,flexWrap:"wrap"}}>
           {[{t:`pH ${pH.toFixed(1)}`,c:pH<3.5?"#F87171":pH<4.5?"#FCD34D":"#7A9E87"},
             {t:`${shelf}M`,c:shelf>9?"#F87171":"#7A9E87"},
@@ -759,7 +812,7 @@ function Tab3({retention,app,setApp,appObj,pH,shelf,sol}) {
             <span key={t} style={{fontSize:".64rem",padding:"2px 7px",borderRadius:5,background:"rgba(42,51,72,.7)",color:c}}>{t}</span>))}
         </div>
       </div>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:8,marginBottom:16}}>
+      <div className="grid-auto" style={{marginBottom:16}}>
         {APPS.map(a=>(
           <button key={a.id} onClick={()=>setApp(a.id)}
             style={{padding:"9px 4px",borderRadius:8,cursor:"pointer",textAlign:"center",
@@ -777,7 +830,7 @@ function Tab3({retention,app,setApp,appObj,pH,shelf,sol}) {
         </div>
         <BarChart data={retention}/>
       </div>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:9}}>
+      <div className="grid-auto">
         {retention.map((d,i)=>(
           <div key={i} className="card" style={{padding:11}}>
             <div style={{fontWeight:700,fontSize:".78rem",marginBottom:2}}>{d.name}</div>
@@ -796,12 +849,12 @@ function Tab3({retention,app,setApp,appObj,pH,shelf,sol}) {
 }
 
 /* ========== TAB 4 ========== */
-function Tab4({alerts,SLV,appObj,wLogP,bevCost}) {
+function Tab4({alerts,SLV,appObj,wLogP,bevCost,bomMax}) {
   const chks=[
     {id:"butyric",t:"降解異味",     d:`丁酸乙酯 ${SLV.ethylButyrate}%`},
     {id:"schiff", t:"席夫鹼褐變",   d:`香草醛 ${SLV.vanillin}%`},
     {id:"phase",  t:"相分離白濁",   d:`LogP ${wLogP.toFixed(2)}`},
-    {id:"reg",    t:"法規超標",     d:"估算ppm超限"},
+    {id:"reg",    t:"超出參考用量", d:"估算ppm超過參考值"},
     {id:"phbomb", t:"經時異味炸彈", d:"pH+保存期催化"},
     {id:"bom",    t:"BOM成本超標",  d:`${bevCost.toFixed(2)} NTD/L`},
   ];
@@ -811,7 +864,7 @@ function Tab4({alerts,SLV,appObj,wLogP,bevCost}) {
         <div className="lbl" style={{marginBottom:3}}>Module 04 · Fatal Risk Alert System V2</div>
         <h2 style={{fontSize:"1.15rem",fontWeight:700}}>R&D 致命風險動態警示系統</h2>
       </div>
-      <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:8,marginBottom:16}}>
+      <div className="grid-auto" style={{marginBottom:16}}>
         {chks.map(ck=>{
           const on=alerts.some(a=>ck.id==="reg"?a.id?.startsWith("reg_"):a.id===ck.id);
           return(
@@ -835,7 +888,7 @@ function Tab4({alerts,SLV,appObj,wLogP,bevCost}) {
             在控制台調整 pH/保存期/溶劑，或在模塊二調整配方比例，突破物化極限時此區將自動彈出警示。
           </p>
           <div style={{marginTop:12,display:"flex",justifyContent:"center",gap:8,flexWrap:"wrap"}}>
-            {["💡 乙酯>20% + pH<3.5 + 保存>3M","💡 香草醛>30% + 鐵罐後殺","💡 芳樟醇大量→BOM>1.5NTD"].map((t,i)=>(
+            {["💡 乙酯>20% + pH<3.5 + 保存>3M","💡 香草醛>30% + 鐵罐後殺","💡 芳樟醇大量→BOM 超過警戒值"].map((t,i)=>(
               <span key={i} style={{fontSize:".63rem",color:"var(--muted)",background:"var(--card2)",borderRadius:5,padding:"4px 8px"}}>{t}</span>))}
           </div>
         </div>
@@ -863,12 +916,12 @@ function Tab4({alerts,SLV,appObj,wLogP,bevCost}) {
                 </div>
               </div>
             </div>))}
-          <div className="card" style={{padding:13,display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:11}}>
+          <div className="card grid-auto" style={{padding:13}}>
             {[
               {l:"警報數量",v:alerts.length,c:alerts.length>=3?"#DC2626":"#D97706",big:true},
               {l:"最高等級",v:alerts.some(a=>a.sev==="fatal")?"⛔ CRITICAL":"⚠ WARNING",c:alerts.some(a=>a.sev==="fatal")?"#DC2626":"#D97706"},
               {l:"當前場景",v:`${appObj?.icon} ${appObj?.label}`,c:"var(--txt)"},
-              {l:"飲料成本",v:`${bevCost.toFixed(3)} NTD/L`,c:bevCost>1.5?"#F87171":"#7A9E87"},
+              {l:"飲料成本",v:`${bevCost.toFixed(3)} NTD/L`,c:bevCost>bomMax?"#F87171":"#7A9E87"},
             ].map(({l,v,c,big})=>(
               <div key={l}>
                 <div style={{fontSize:".59rem",color:"var(--muted)",marginBottom:2}}>{l}</div>
@@ -896,9 +949,10 @@ function Tab5() {
         <p style={{fontSize:".72rem",color:"var(--muted)",marginTop:3}}>
           活度係數 (Activity Coefficient γ) 決定香氣分子在不同賦形劑中的逸散驅動力，塑造時間-強度釋放曲線。
         </p>
+        <div className="note" style={{marginTop:6}}>釋放曲線為示意模型，用來說明不同溶劑的差異，不是實測數據。</div>
       </div>
 
-      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:12,marginBottom:20}}>
+      <div className="grid-cards" style={{marginBottom:20}}>
         {SOLVENT_CARDS.map(s=>(
           <div key={s.id} style={{background:"var(--card)",border:`1px solid ${s.border}`,borderRadius:11,padding:14,position:"relative",overflow:"hidden"}}>
             <div style={{position:"absolute",top:-16,right:-16,fontSize:"4rem",opacity:.05}}>{s.icon}</div>
@@ -961,7 +1015,7 @@ function Tab5() {
           colors={REL_SOLVENTS.map(s=>s.col)} N={N} tip={tipT} onTip={setTipT}/>
       </div>
 
-      <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:10,marginTop:13}}>
+      <div className="grid-2" style={{marginTop:13}}>
         {REL_SOLVENTS.map(s=>(
           <div key={s.id} style={{background:"var(--card)",border:`1px solid ${SOLVENT_CARDS.find(c=>c.id===s.id)?.border||"var(--border)"}`,borderRadius:9,padding:13}}>
             <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:6}}>
@@ -980,6 +1034,450 @@ function Tab5() {
           γi &lt; 1 = 強交互，分子被束縛於溶劑（MCT包埋高LogP分子）。
           乙醇超低沸點對親水分子呈Flash-off；三乙酸甘油酯高沸點在咀嚼介質中呈Sustained Release。
         </p>
+      </div>
+    </div>
+  );
+}
+
+/* ========== 入門／業務模式：共用元件 ========== */
+const spiceZh=id=>(SPICE_DB.find(s=>s.id===id)||{}).zh||id;
+const spiceShort=id=>spiceZh(id).replace(/（.*）/,"");
+
+function T({k,children}){
+  const g=GLOSSARY.find(x=>x.k===k);
+  return <span className="term" title={g?g.v:""}>{children}</span>;
+}
+
+function Head({lbl,title,sub}){
+  return(
+    <div style={{marginBottom:13}}>
+      <div className="lbl" style={{marginBottom:3}}>{lbl}</div>
+      <h2 style={{fontSize:"1.15rem",fontWeight:700}}>{title}</h2>
+      {sub&&<p style={{fontSize:".74rem",color:"var(--txt2)",marginTop:4,lineHeight:1.7}}>{sub}</p>}
+    </div>
+  );
+}
+
+/* ---------- 圖表 1：熱力圖 ---------- */
+function Heatmap({rows,onPick,pick}){
+  const LW=150,CW=58,RH=26,TOP=34;
+  const W=LW+CW*HEAT_COLS.length+10,H=TOP+RH*rows.length+6;
+  const LV=["少用","偶爾","常用","主力"];
+  return(
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="產業與辛香料使用程度熱力圖">
+      {HEAT_COLS.map((c,j)=>(
+        <text key={c} x={LW+CW*j+CW/2} y={TOP-10} textAnchor="middle" fontSize={11} fontWeight={600}
+          fill={pick===c?"#8BA3C7":"var(--txt2)"} style={{cursor:"pointer"}} onClick={()=>onPick&&onPick(pick===c?null:c)}>{spiceShort(c)}</text>))}
+      {rows.map((r,i)=>(
+        <g key={r.id}>
+          <text x={LW-8} y={TOP+RH*i+RH/2+4} textAnchor="end" fontSize={11} fill="var(--txt2)">{r.icon} {r.zh.replace(/（.*）/,"")}</text>
+          {HEAT_COLS.map((c,j)=>{
+            const v=(HEAT[r.id]||{})[c]||0;
+            const dim=pick&&pick!==c;
+            return <rect key={c} x={LW+CW*j+2} y={TOP+RH*i+2} width={CW-4} height={RH-4} rx={4}
+              fill={v===3?"#8DB8E0":"#6B9AC4"} fillOpacity={v===0?.04:[0,.22,.55,1][v]*(dim?.3:1)}
+              stroke="var(--border)" strokeWidth={v===0?1:0}>
+              <title>{`${r.zh} × ${spiceZh(c)}：${LV[v]}`}</title></rect>;
+          })}
+        </g>))}
+    </svg>
+  );
+}
+
+/* ---------- 圖表 2：原料流向桑基圖 ---------- */
+function Sankey(){
+  const [hov,setHov]=useState(null);
+  const W=760,H=430,NW=12,GAP=10,cols=[110,370,630];
+  const lists=[FLOW_NODES.src,FLOW_NODES.form,FLOW_NODES.ind];
+  const val={};
+  FLOW_LINKS.forEach(([a,b,w])=>{val[a+"_o"]=(val[a+"_o"]||0)+w;val[b+"_i"]=(val[b+"_i"]||0)+w;});
+  const size=id=>Math.max(val[id+"_o"]||0,val[id+"_i"]||0);
+  const maxTot=Math.max(...lists.map(l=>l.reduce((s,n)=>s+size(n.id),0)));
+  const k=(H-20-GAP*7)/maxTot;
+  const pos={};
+  lists.forEach((l,ci)=>{
+    const tot=l.reduce((s,n)=>s+size(n.id)*k,0)+GAP*(l.length-1);
+    let y=(H-tot)/2;
+    l.forEach(n=>{const h=size(n.id)*k;pos[n.id]={x:cols[ci],y,h,o:0,i:0,zh:n.zh,ci};y+=h+GAP;});
+  });
+  // 依對側節點位置排序，減少線條交錯
+  const L=FLOW_LINKS.map(([a,b,w])=>({a,b,w,h:w*k}));
+  [...L].sort((p,q)=>pos[p.b].y-pos[q.b].y).forEach(l=>{l.y0=pos[l.a].y+pos[l.a].o+l.h/2;pos[l.a].o+=l.h;});
+  [...L].sort((p,q)=>pos[p.a].y-pos[q.a].y).forEach(l=>{l.y1=pos[l.b].y+pos[l.b].i+l.h/2;pos[l.b].i+=l.h;});
+  const links=L.map(l=>{const x0=pos[l.a].x+NW,x1=pos[l.b].x,mx=(x0+x1)/2;
+    return{...l,d:`M${x0},${l.y0} C${mx},${l.y0} ${mx},${l.y1} ${x1},${l.y1}`};});
+  const on=l=>!hov||l.a===hov||l.b===hov||(pos[hov]&&pos[hov].ci===0&&FLOW_LINKS.some(([a,b])=>a===hov&&b===l.a));
+  const W3=["很少","一般","主要"];
+  return(
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="辛香料從原料到型態到產業的流向">
+      {links.map((l,i)=>(
+        <path key={i} d={l.d} fill="none" stroke={on(l)?"#6B9AC4":"#3A4560"} strokeOpacity={on(l)?.55:.25} strokeWidth={Math.max(1,l.h)}>
+          <title>{`${pos[l.a].zh} → ${pos[l.b].zh}：${W3[l.w-1]}`}</title></path>))}
+      {Object.entries(pos).map(([id,p])=>(
+        <g key={id} onMouseEnter={()=>setHov(id)} onMouseLeave={()=>setHov(null)} style={{cursor:"pointer"}}>
+          <rect x={p.x} y={p.y} width={NW} height={p.h} rx={3} fill={hov===id?"#8BA3C7":"#94A3B8"}/>
+          <text x={p.ci===2?p.x+NW+6:p.x-6} y={p.y+p.h/2+4} textAnchor={p.ci===2?"start":"end"} fontSize={12} fontWeight={600} fill="var(--txt)"
+            stroke="var(--card)" strokeWidth={4} paintOrder="stroke">{p.zh}</text>
+        </g>))}
+      {["原料","型態","產業"].map((t,i)=>(
+        <text key={t} x={cols[i]+NW/2} y={12} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--muted)">{t}</text>))}
+    </svg>
+  );
+}
+
+/* ---------- 圖表 3：用量範圍 ---------- */
+function DosageChart(){
+  const rows=FOOD_APPS.filter(f=>f.dose);
+  const W=760,LW=170,RW=40,RH=34,TOP=30,H=TOP+RH*rows.length+30;
+  const lo=Math.log10(.02),hi=Math.log10(20);
+  const sx=v=>LW+(Math.log10(v)-lo)/(hi-lo)*(W-LW-RW);
+  const ticks=[.05,.1,.2,.5,1,2,5,10];
+  return(
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="各類食品常見添加量範圍">
+      {ticks.map(t=><g key={t}>
+        <line x1={sx(t)} y1={TOP-6} x2={sx(t)} y2={H-26} stroke="rgba(42,51,72,.6)" strokeDasharray="3,3"/>
+        <text x={sx(t)} y={H-10} textAnchor="middle" fontSize={10} fill="var(--muted)">{t}%</text></g>)}
+      <text x={W-RW} y={14} textAnchor="end" fontSize={10} fill="var(--muted)">占成品重量 %（對數軸）</text>
+      {rows.map((r,i)=>{
+        const y=TOP+RH*i+RH/2,d=r.dose,seas=d.kind==="seasoning";
+        return <g key={r.id}>
+          <text x={LW-10} y={y+4} textAnchor="end" fontSize={12} fill="var(--txt2)">{r.icon} {r.zh}{seas?"（撒粉）":""}</text>
+          <line x1={sx(d.lo)} y1={y} x2={sx(d.hi)} y2={y} stroke={seas?"#C4A882":"#6B9AC4"} strokeWidth={6} strokeLinecap="round" strokeOpacity={.45}/>
+          <circle cx={sx(d.typ)} cy={y} r={6} fill={seas?"#C4A882":"#6B9AC4"} stroke="#fff" strokeWidth={1.5}>
+            <title>{`${r.zh}：常見 ${d.lo}–${d.hi}%，典型約 ${d.typ}%`}</title></circle>
+          <text x={sx(d.hi)+10} y={y+4} fontSize={10} fill="var(--muted)">{d.lo}–{d.hi}%</text>
+        </g>;
+      })}
+    </svg>
+  );
+}
+
+/* ---------- 圖表 4：製程溫度時間地圖 ---------- */
+function ProcessMap({pick,setPick}){
+  const W=760,H=360,ML=56,MR=20,MT=16,MB=46;
+  const sLo=Math.log10(1),sHi=Math.log10(7200);
+  const sx=v=>ML+(Math.log10(v)-sLo)/(sHi-sLo)*(W-ML-MR);
+  const sy=t=>MT+(1-(t-60)/(240-60))*(H-MT-MB);
+  const xt=[[1,"1 秒"],[10,"10 秒"],[60,"1 分"],[600,"10 分"],[3600,"1 小時"]];
+  return(
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="常見食品製程的溫度與時間">
+      {[60,100,140,180,220].map(t=><g key={t}>
+        <line x1={ML} y1={sy(t)} x2={W-MR} y2={sy(t)} stroke="rgba(42,51,72,.6)" strokeDasharray="3,3"/>
+        <text x={ML-6} y={sy(t)+4} textAnchor="end" fontSize={10} fill="var(--muted)">{t}°C</text></g>)}
+      {xt.map(([v,l])=><g key={v}>
+        <line x1={sx(v)} y1={MT} x2={sx(v)} y2={H-MB} stroke="rgba(42,51,72,.4)" strokeDasharray="3,3"/>
+        <text x={sx(v)} y={H-MB+16} textAnchor="middle" fontSize={10} fill="var(--muted)">{l}</text></g>)}
+      <text x={(ML+W-MR)/2} y={H-6} textAnchor="middle" fontSize={11} fill="var(--muted)">加熱時間（對數軸）</text>
+      <line x1={ML} y1={sy(100)} x2={W-MR} y2={sy(100)} stroke="#D97706" strokeDasharray="6,3"/>
+      <text x={W-MR-4} y={sy(100)-5} textAnchor="end" fontSize={10} fill="#D97706">100°C：前調香氣開始大量流失</text>
+      {PROCESSES.map(p=>{
+        const x=sx(p.sLo),w=Math.max(sx(p.sHi)-x,10),y=sy(p.tHi),h=Math.max(sy(p.tLo)-y,8),act=pick===p.id;
+        return <g key={p.id} onClick={()=>setPick(act?null:p.id)} style={{cursor:"pointer"}}>
+          <rect x={x} y={y} width={w} height={h} rx={5} fill={p.col} fillOpacity={act?.55:.3} stroke={p.col} strokeWidth={act?2.5:1.2}>
+            <title>{`${p.zh}：${p.tLo}–${p.tHi}°C，建議 ${p.form}`}</title></rect>
+          <text x={x+w/2} y={h<22?y-5:y+h/2+4} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--txt)"
+            stroke="var(--card)" strokeWidth={3} paintOrder="stroke">{p.zh}</text>
+        </g>;
+      })}
+    </svg>
+  );
+}
+
+/* ---------- 分頁：應用地圖 ---------- */
+function SalesMap(){
+  const [grp,setGrp]=useState("food");
+  const [pick,setPick]=useState(null);
+  const rows=grp==="food"?FOOD_APPS.filter(f=>HEAT[f.id]):INDUSTRIES;
+  const top=pick?rows.filter(r=>(HEAT[r.id]||{})[pick]>=2).map(r=>r.zh.replace(/（.*）/,"")):[];
+  return(
+    <div>
+      <Head lbl="Map · Where Spices Go" title="應用地圖：哪種香料賣給哪些產業"
+        sub="顏色越深代表越常用。點上方香料名稱可只看那一種，滑鼠移到格子上看說明。分數為依常見用途整理的定性評估，不是市場數據。"/>
+      <div className="card" style={{padding:16,marginBottom:14}}>
+        <div style={{display:"flex",gap:6,marginBottom:10,flexWrap:"wrap",alignItems:"center"}}>
+          <button className={`btn${grp==="food"?" on":""}`} onClick={()=>setGrp("food")}>食品類別</button>
+          <button className={`btn${grp==="ind"?" on":""}`} onClick={()=>setGrp("ind")}>其他產業</button>
+          <span style={{marginLeft:"auto",display:"flex",gap:10,fontSize:".62rem",color:"var(--muted)"}}>
+            {["偶爾","常用","主力"].map((l,i)=><span key={l} style={{display:"flex",alignItems:"center",gap:4}}>
+              <span style={{width:12,height:12,borderRadius:3,background:i===2?"#8DB8E0":"#6B9AC4",opacity:[.22,.55,1][i]}}/>{l}</span>)}
+          </span>
+        </div>
+        <div className="scroll-x"><Heatmap rows={rows} pick={pick} onPick={setPick}/></div>
+        {pick&&<div style={{fontSize:".75rem",color:"var(--txt2)",marginTop:8}}>
+          <b style={{color:"#8BA3C7"}}>{spiceZh(pick)}</b> 的主要客群：{top.join("、")||"（此分類較少）"}</div>}
+      </div>
+      <div className="card" style={{padding:16}}>
+        <div className="lbl" style={{marginBottom:4}}>原料 → 型態 → 產業</div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:8}}>同一批原料做成不同型態，就能賣到不同產業。滑鼠移到節點上會亮出相關路線，線越粗代表越主要。</div>
+        <div className="scroll-x"><Sankey/></div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 分頁：食品應用 ---------- */
+function FoodTab(){
+  const [pick,setPick]=useState(null);
+  const pr=PROCESSES.find(p=>p.id===pick);
+  return(
+    <div>
+      <Head lbl="Food Applications" title="食品應用：12 類食品怎麼用香辛料"
+        sub="每張卡片列出代表產品、常用香辛料、建議型態與研發重點。用量為常見約略範圍，實際以配方試作為準。"/>
+      <div className="grid-cards" style={{marginBottom:16}}>
+        {FOOD_APPS.map(f=>(
+          <div key={f.id} className="card" style={{padding:13}}>
+            <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:6}}>
+              <span style={{fontSize:"1.3rem"}}>{f.icon}</span>
+              <span style={{fontWeight:700,fontSize:".88rem"}}>{f.zh}</span>
+              {f.dose&&<span className="chip" style={{marginLeft:"auto"}}>約 {f.dose.lo}–{f.dose.hi}%</span>}
+            </div>
+            <div style={{fontSize:".7rem",color:"var(--muted)",marginBottom:6}}>{f.ex}</div>
+            <div style={{marginBottom:4}}>{f.spices.length?f.spices.map(s=><span key={s} className="chip">{spiceShort(s)}</span>):<span className="chip">極少量天然香料</span>}</div>
+            <div style={{fontSize:".7rem",color:"var(--txt2)",marginBottom:3}}><b>型態：</b>{f.forms}</div>
+            <div style={{fontSize:".7rem",color:"#C4A882"}}><b>研發重點：</b>{f.focus}</div>
+          </div>))}
+      </div>
+      <div style={{display:"grid",gap:12}}>
+        <div className="card" style={{padding:16}}>
+          <div className="lbl" style={{marginBottom:4}}>常見添加量範圍</div>
+          <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:6}}>圓點為典型用量，橫條為常見範圍。零食撒粉是整包調味粉的用量，比香精高很多。</div>
+          <div className="scroll-x"><DosageChart/></div>
+        </div>
+        <div className="card" style={{padding:16}}>
+          <div className="lbl" style={{marginBottom:4}}>製程溫度 × 時間地圖</div>
+          <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:6}}>點色塊看建議型態。越右上（越熱越久）香氣損失越大，越需要耐熱型或後段添加。</div>
+          <div className="scroll-x"><ProcessMap pick={pick} setPick={setPick}/></div>
+          <div style={{fontSize:".75rem",marginTop:6,minHeight:22,color:pr?"var(--txt)":"var(--muted)"}}>
+            {pr?<span><b style={{color:pr.col}}>{pr.zh}</b>（{pr.tLo}–{pr.tHi}°C）建議：{pr.form}</span>:"← 點選任一製程"}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 分頁：跨產業機會 ---------- */
+function IndustryTab(){
+  const [lv,setLv]=useState("全部");
+  const list=INDUSTRIES.filter(x=>lv==="全部"||x.level===lv);
+  const LC={低:"#7A9E87",中:"#D9A53F",高:"#D9704F"};
+  return(
+    <div>
+      <Head lbl="Beyond Food" title="跨產業機會：容易被忽略的 13 個產業"
+        sub="切入難度「低」代表可直接用現有原料延伸；「高」代表需要額外規格、認證或法規文件。"/>
+      <div style={{display:"flex",gap:6,marginBottom:12,flexWrap:"wrap"}}>
+        {["全部","低","中","高"].map(l=><button key={l} className={`btn${lv===l?" on":""}`} onClick={()=>setLv(l)}>{l==="全部"?"全部":`切入難度：${l}`}</button>)}
+      </div>
+      <div className="grid-cards">
+        {list.map(x=>(
+          <div key={x.id} className="card" style={{padding:13,borderLeft:`3px solid ${LC[x.level]}`}}>
+            <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:6}}>
+              <span style={{fontSize:"1.3rem"}}>{x.icon}</span>
+              <span style={{fontWeight:700,fontSize:".86rem"}}>{x.zh}</span>
+              <span className="chip" style={{marginLeft:"auto",color:LC[x.level]}}>難度 {x.level}</span>
+            </div>
+            <div style={{fontSize:".72rem",color:"var(--txt)",marginBottom:5}}>{x.use}</div>
+            <div style={{fontSize:".68rem",color:"var(--txt2)",marginBottom:5}}><b>常用原料：</b>{x.mats}</div>
+            <div style={{marginBottom:4}}>{x.spices.map(s=><span key={s} className="chip">{spiceShort(s)}</span>)}</div>
+            <div style={{fontSize:".66rem",color:"#C4A882"}}>{x.note}</div>
+          </div>))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 分頁：辛香料圖鑑 ---------- */
+function HarvestCal(){
+  const M=["1","2","3","4","5","6","7","8","9","10","11","12"];
+  return(
+    <div style={{overflowX:"auto"}}>
+      <table style={{width:"100%",borderCollapse:"collapse",fontSize:".7rem",minWidth:520}}>
+        <thead><tr><th style={{textAlign:"left",padding:4,color:"var(--muted)"}}>品項</th>{M.map(m=><th key={m} style={{color:"var(--muted)",fontWeight:600}}>{m}月</th>)}</tr></thead>
+        <tbody>{HARVEST.map(h=>(
+          <tr key={h.id}>
+            <td style={{padding:"6px 4px",whiteSpace:"nowrap"}}><a href={h.src} target="_blank" rel="noopener" style={{color:"var(--txt)"}}>{h.zh}</a></td>
+            {M.map((_,i)=>{const m=i+1,main=h.main.includes(m),mi=h.minor.includes(m);
+              return <td key={m} style={{padding:2}}><div title={main?"主要採收":mi?"次要採收":""} style={{height:18,borderRadius:3,
+                background:main?"#7A9E87":mi?"rgba(122,158,135,.35)":"rgba(42,51,72,.4)"}}/></td>;})}
+          </tr>))}</tbody>
+      </table>
+      <div style={{display:"flex",gap:12,fontSize:".62rem",color:"var(--muted)",marginTop:6,flexWrap:"wrap"}}>
+        <span><span style={{display:"inline-block",width:10,height:10,background:"#7A9E87",borderRadius:2}}/> 主要採收</span>
+        <span><span style={{display:"inline-block",width:10,height:10,background:"rgba(122,158,135,.35)",borderRadius:2}}/> 次要採收</span>
+        {HARVEST.map(h=><span key={h.id}>{h.zh}：{h.note}</span>)}
+      </div>
+    </div>
+  );
+}
+
+function SpiceTab(){
+  const [sel,setSel]=useState("pepper");
+  const sp=SPICE_DB.find(s=>s.id===sel);
+  const rk=RISK[sel];
+  const radar=RISK_DIMS.map(d=>({dim:d.zh,value:Math.round(rk[d.id]/3*100)}));
+  return(
+    <div>
+      <Head lbl="Spice Atlas" title="辛香料圖鑑：規格、風險與產地"
+        sub="點選香料看主要成分、規格怎麼看、出口前要特別檢查的食品安全項目。規格數字為常見約略範圍，以 ISO／ASTA 標準與客戶規格書為準。"/>
+      <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:14}}>
+        {SPICE_DB.map(s=><button key={s.id} className={`btn${sel===s.id?" on":""}`} onClick={()=>setSel(s.id)}>{s.zh}</button>)}
+      </div>
+      <div className="grid-side" style={{marginBottom:14}}>
+        <div className="card" style={{padding:16}}>
+          <div style={{display:"flex",alignItems:"baseline",gap:8,flexWrap:"wrap",marginBottom:4}}>
+            <span style={{fontSize:"1.1rem",fontWeight:800}}>{sp.zh}</span>
+            <span style={{fontSize:".75rem",color:"var(--txt2)"}}>{sp.en} · {sp.vn}</span>
+            <i style={{fontSize:".72rem",color:"var(--muted)"}}>{sp.latin}</i>
+          </div>
+          <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:10}}>使用部位：{sp.part} · 風味：{sp.profile}</div>
+          <div className="lbl" style={{marginBottom:5}}>主要成分</div>
+          <div style={{marginBottom:10}}>{sp.compounds.map(c=><span key={c} className="chip">{c}</span>)}</div>
+          <div className="lbl" style={{marginBottom:5}}>可供應型態</div>
+          <div style={{marginBottom:10}}>{sp.forms.map(c=><span key={c} className="chip">{c}</span>)}</div>
+          <div className="lbl" style={{marginBottom:5}}>規格怎麼看</div>
+          <div className="grid-auto" style={{marginBottom:10}}>
+            {sp.specs.map(x=><div key={x.k} style={{background:"var(--bg)",borderRadius:6,padding:"7px 9px"}}>
+              <div style={{fontSize:".6rem",color:"var(--muted)"}}>{x.k}</div>
+              <div style={{fontSize:".76rem",fontWeight:700}}>{x.v}</div></div>)}
+          </div>
+          {sp.origin&&<div style={{fontSize:".72rem",color:"var(--txt2)",marginBottom:6}}><b>越南主要產區：</b>{sp.origin} {sp.originSrc&&<a href={sp.originSrc} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>來源</a>}</div>}
+          <div style={{fontSize:".72rem",color:"#C4A882"}}>{sp.note}</div>
+        </div>
+        <div className="card" style={{padding:15}}>
+          <div className="lbl" style={{marginBottom:4}}>食品安全風險雷達（越外圈越需注意）</div>
+          <RadarChart data={radar}/>
+          <div style={{fontSize:".72rem",color:"var(--txt2)",lineHeight:1.7}}>{rk.note}</div>
+          <div style={{fontSize:".6rem",color:"var(--muted)",marginTop:4}}>定性評估，依常見退貨與檢驗重點整理；出口前以目標市場法規與客戶要求為準。</div>
+        </div>
+      </div>
+      <div className="card" style={{padding:16}}>
+        <div className="lbl" style={{marginBottom:6}}>越南採收月曆（點品項名稱看來源）</div>
+        <HarvestCal/>
+        <div style={{fontSize:".62rem",color:"var(--muted)",marginTop:6}}>只列出已查到來源的品項，其他香料待補。採收季會因天氣與年份變動。</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 分頁：業務工具 ---------- */
+function CostCalc(){
+  const [cur,setCur]=useState("NTD");
+  const [o,setO]=useState({a:{name:"我們的方案",price:800,dose:.1},b:{name:"競品／現用方案",price:600,dose:.15},unit:500,vol:100000});
+  const set=(g,k,v)=>setO(p=>g?{...p,[g]:{...p[g],[k]:v}}:{...p,[k]:v});
+  const calc=x=>{const perKg=x.price*x.dose/100;return{perKg,perUnit:perKg*o.unit/1000,perYear:perKg*o.unit/1000*o.vol};};
+  const A=calc(o.a),B=calc(o.b),diff=B.perYear-A.perYear;
+  const f=v=>v.toLocaleString("zh-TW",{maximumFractionDigits:v<1?4:v<100?2:0});
+  const Inp=({g,k,step})=><input className="inp" type={k==="name"?"text":"number"} step={step} value={o[g][k]}
+    onChange={e=>set(g,k,k==="name"?e.target.value:Number(e.target.value))}/>;
+  return(
+    <div className="card" style={{padding:16}}>
+      <div className="lbl" style={{marginBottom:4}}>使用成本計算器（Cost-in-use）</div>
+      <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:10}}>客戶比較的是「每公斤成品多花多少錢」。單價高但用量低，可能反而更便宜。</div>
+      <div style={{display:"flex",gap:6,marginBottom:10,alignItems:"center",flexWrap:"wrap"}}>
+        <span style={{fontSize:".7rem",color:"var(--muted)"}}>幣別</span>
+        {["NTD","VND","USD"].map(c=><button key={c} className={`btn${cur===c?" on":""}`} onClick={()=>setCur(c)}>{c}</button>)}
+      </div>
+      <div className="grid-2" style={{marginBottom:10}}>
+        {["a","b"].map(g=><div key={g} style={{background:"var(--bg)",borderRadius:8,padding:10}}>
+          {Inp({g,k:"name"})}
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginTop:6}}>
+            <label style={{fontSize:".64rem",color:"var(--muted)"}}>單價（{cur}/kg）{Inp({g,k:"price",step:10})}</label>
+            <label style={{fontSize:".64rem",color:"var(--muted)"}}>添加量（%）{Inp({g,k:"dose",step:.01})}</label>
+          </div>
+        </div>)}
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:12}}>
+        <label style={{fontSize:".64rem",color:"var(--muted)"}}>每單位成品重量（g）<input className="inp" type="number" value={o.unit} onChange={e=>set(null,"unit",Number(e.target.value))}/></label>
+        <label style={{fontSize:".64rem",color:"var(--muted)"}}>年產量（單位數）<input className="inp" type="number" value={o.vol} onChange={e=>set(null,"vol",Number(e.target.value))}/></label>
+      </div>
+      <table style={{width:"100%",fontSize:".75rem",borderCollapse:"collapse"}}>
+        <thead><tr style={{color:"var(--muted)"}}><th style={{textAlign:"left"}}></th><th>每公斤成品</th><th>每單位</th><th>每年</th></tr></thead>
+        <tbody>{[[o.a.name,A],[o.b.name,B]].map(([n,r])=><tr key={n} style={{borderTop:"1px solid var(--border)"}}>
+          <td style={{padding:"6px 0"}}>{n}</td><td style={{textAlign:"center"}}>{f(r.perKg)}</td><td style={{textAlign:"center"}}>{f(r.perUnit)}</td><td style={{textAlign:"center"}}>{f(r.perYear)}</td></tr>)}</tbody>
+      </table>
+      <div style={{marginTop:10,fontSize:".85rem",fontWeight:700,color:diff>=0?"#7A9E87":"#F87171"}}>
+        {diff>=0?`${o.a.name}每年省 ${f(diff)} ${cur}`:`${o.a.name}每年多 ${f(-diff)} ${cur}`}
+      </div>
+    </div>
+  );
+}
+
+function BriefForm(){
+  const FIELDS=[
+    {k:"cust",l:"客戶／產品名稱"},{k:"type",l:"產品類型（例：泡麵調味包、即飲茶）"},
+    {k:"proc",l:"製程與最高溫度、時間"},{k:"ph",l:"pH／水活性"},{k:"shelf",l:"保存期與保存溫度"},
+    {k:"form",l:"需要的型態（液體／粉末／油溶／乳化）"},{k:"label",l:"標示訴求（天然、清真、素食、無過敏原）"},
+    {k:"cost",l:"目標成本（每公斤成品可接受多少香料成本）"},{k:"mkt",l:"出口國家或銷售市場"},
+    {k:"ref",l:"參考樣品或競品"},{k:"vol",l:"預估年用量"},{k:"due",l:"打樣期限"},
+  ];
+  const [v,setV]=useState({});
+  const [copied,setCopied]=useState(false);
+  const text="【客戶需求確認單】\n"+FIELDS.map(f=>`${f.l.replace(/（.*）/,"")}：${v[f.k]||""}`).join("\n");
+  const copy=()=>{navigator.clipboard&&navigator.clipboard.writeText(text).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),1500);});};
+  return(
+    <div className="card" style={{padding:16}}>
+      <div className="lbl" style={{marginBottom:4}}>客戶需求確認單（Brief）</div>
+      <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:10}}>見客戶時逐項問清楚，填完可一鍵複製貼到 LINE 或 Email 給研發。</div>
+      <div className="grid-2" style={{gap:8}}>
+        {FIELDS.map(f=><label key={f.k} style={{fontSize:".64rem",color:"var(--muted)"}}>{f.l}
+          <input className="inp" value={v[f.k]||""} onChange={e=>setV(p=>({...p,[f.k]:e.target.value}))}/></label>)}
+      </div>
+      <div style={{display:"flex",gap:8,marginTop:10}}>
+        <button className="btn on" onClick={copy}>{copied?"已複製 ✓":"複製文字"}</button>
+        <button className="btn" onClick={()=>setV({})}>清空</button>
+      </div>
+    </div>
+  );
+}
+
+function DecisionTree(){
+  const [a,setA]=useState({});
+  const qs=TREE_Q.filter(q=>!q.when||q.when(a));
+  const done=qs.every(q=>a[q.id]);
+  const r=done?treeAdvice(a):null;
+  return(
+    <div className="card" style={{padding:16}}>
+      <div className="lbl" style={{marginBottom:4}}>型態選擇決策樹</div>
+      <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:10}}>客戶問「要用哪一種？」時，依序回答下面問題。</div>
+      {qs.map((q,i)=>(
+        <div key={q.id} style={{marginBottom:10,paddingLeft:12,borderLeft:`2px solid ${a[q.id]?"#6B9AC4":"var(--border)"}`}}>
+          <div style={{fontSize:".76rem",fontWeight:700,marginBottom:5}}>{i+1}. {q.q}</div>
+          <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
+            {q.opts.map(o=><button key={o.v} className={`btn${a[q.id]===o.v?" on":""}`} onClick={()=>setA(p=>{const n={...p,[q.id]:o.v};if(q.id==="matrix")delete n.clear;return n;})}>{o.l}</button>)}
+          </div>
+        </div>))}
+      {r&&<div style={{background:"rgba(107,154,196,.12)",border:"1px solid rgba(107,154,196,.4)",borderRadius:8,padding:12,marginTop:6}}>
+        <div style={{fontSize:".66rem",color:"var(--muted)"}}>建議型態</div>
+        <div style={{fontSize:".95rem",fontWeight:800,color:"#8BA3C7",marginBottom:6}}>{r.form}</div>
+        {r.why.map((w,i)=><div key={i} style={{fontSize:".72rem",color:"var(--txt2)"}}>• {w}</div>)}
+        {r.avoid&&<div style={{fontSize:".72rem",color:"#FCD34D",marginTop:4}}>注意：{r.avoid}</div>}
+      </div>}
+      <button className="btn" style={{marginTop:8}} onClick={()=>setA({})}>重新開始</button>
+    </div>
+  );
+}
+
+function ToolsTab(){
+  return(
+    <div>
+      <Head lbl="Sales Toolkit" title="業務工具" sub="三個在客戶面前就能用的工具：問清需求、算給客戶看、建議型態。"/>
+      <div className="grid-2" style={{marginBottom:12}}>
+        <CostCalc/>
+        <DecisionTree/>
+      </div>
+      <BriefForm/>
+    </div>
+  );
+}
+
+/* ---------- 分頁：名詞白話 ---------- */
+function GlossaryTab(){
+  return(
+    <div>
+      <Head lbl="Glossary" title="名詞白話" sub="研發與規格書常見術語的一句話解釋。網站中有虛線底線的字，滑鼠移上去也會顯示說明。"/>
+      <div className="grid-cards">
+        {GLOSSARY.map(g=><div key={g.k} className="card" style={{padding:12}}>
+          <div style={{fontWeight:700,fontSize:".84rem",marginBottom:4}}>{g.k}</div>
+          <div style={{fontSize:".74rem",color:"var(--txt2)",lineHeight:1.7}}>{g.v}</div></div>)}
       </div>
     </div>
   );
