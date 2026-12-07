@@ -13,15 +13,17 @@ const SPICE_DB = [
    specs:[{k:"胡椒鹼",v:"約 4–9%"},{k:"揮發油",v:"約 1–3.5 ml/100g"},{k:"容重等級",v:"500 / 550 / 570 g/L 等"},{k:"水分",v:"約 ≤ 12.5–13%"}],
    origin:"多樂（Đắk Lắk）、多農（Đắk Nông）、嘉萊（Gia Lai）、平福（Bình Phước）、巴地頭頓（Bà Rịa–Vũng Tàu）",
    originSrc:"https://sansangxuatkhau.ppd.gov.vn/FileUpload/Documents/SanPhamTA/PEPPER.pdf",
-   note:"越南是全球最大胡椒出口國之一；出口常要求蒸汽殺菌以降低沙門氏菌風險。"},
+   note:"越南是全球最大胡椒出口國，產量約占全球一半；2025 年出口約 24.6 萬噸、16.6 億美元，最大市場為美國。出口常以蒸汽殺菌降低沙門氏菌風險。",
+   noteSrc:"https://en.vietnamplus.vn/pepper-exports-post-double-digit-growth-in-first-half-of-2026-post338922.vnp"},
   {id:"cassia", zh:"肉桂（越南桂）", en:"Vietnamese Cassia", vn:"Quế", latin:"Cinnamomum cassia / C. loureiroi", part:"樹皮", col:"#A0704F",
    compounds:["肉桂醛 Cinnamaldehyde","香豆素 Coumarin","丁香酚（少量）"],
    profile:"甜辛、溫暖、木質",
    forms:["桂皮捲/桂枝","碎片","粉末","精油","萃取物"],
-   specs:[{k:"揮發油",v:"約 1–5%（越南桂偏高）"},{k:"香豆素",v:"需檢測（歐盟對部分食品有上限）"},{k:"外觀等級",v:"捲度、長度、厚度"},{k:"水分",v:"約 ≤ 13–14%"}],
+   specs:[{k:"揮發油",v:"約 1–5%（越南桂偏高）"},{k:"香豆素",v:"需檢測（歐盟成品上限見下方）"},{k:"外觀等級",v:"捲度、長度、厚度"},{k:"水分",v:"約 ≤ 13–14%"}],
    origin:"安沛（Yên Bái）、廣義茶蓬（Trà Bồng）、廣南（Quảng Nam）等北部與中部山區",
    originSrc:"https://en.vietnamplus.vn/tra-bong-district-cinnamon-farmers-happy-with-bumper-crop-post172884.vnp",
-   note:"Cassia 香豆素高於錫蘭肉桂，出口歐盟的烘焙、早餐穀物等需注意用量。"},
+   note:"Cassia 香豆素高於錫蘭肉桂。歐盟成品香豆素上限：標示肉桂的傳統/節慶烘焙 50 mg/kg、早餐穀物 20、一般精緻烘焙 15、甜點 5（歐盟 1334/2008 附件 III）。",
+   noteSrc:"https://www.legislation.gov.uk/eur/2008/1334/annex/III/data.pdf"},
   {id:"anise", zh:"八角", en:"Star Anise", vn:"Hồi", latin:"Illicium verum", part:"果實", col:"#7B5E7B",
    compounds:["反式茴香腦 trans-Anethole（精油主成分）","莽草酸 Shikimic acid","檸檬烯"],
    profile:"甜、甘草、茴香",
@@ -29,7 +31,8 @@ const SPICE_DB = [
    specs:[{k:"揮發油",v:"依等級檢測"},{k:"整朵率",v:"完整八角比例"},{k:"顏色",v:"紅褐、無黴斑"},{k:"水分",v:"約 ≤ 13%"}],
    origin:"諒山（Lạng Sơn）為主，廣寧（Quảng Ninh）、高平（Cao Bằng）、北件（Bắc Kạn）",
    originSrc:"https://www.tridge.com/intelligences/star-anise/VN/season",
-   note:"需防混入有毒的日本莽草（Illicium anisatum）；莽草酸是抗流感藥原料。"},
+   note:"需防混入有毒的日本莽草（Illicium anisatum）：美國 FDA 2003 年因八角茶造成約 40 人神經症狀（含 15 名嬰兒）發出警告。莽草酸是抗流感藥原料。",
+   noteSrc:"https://www.nutraingredients.com/Article/2003/09/11/FDA-warning-on-star-anise-teas/"},
   {id:"chili", zh:"辣椒", en:"Chili", vn:"Ớt", latin:"Capsicum spp.", part:"果實", col:"#B5534A",
    compounds:["辣椒素 Capsaicin","二氫辣椒素","辣椒紅素 Capsanthin（色素）"],
    profile:"辣、果香、煙燻（乾製）",
@@ -88,16 +91,16 @@ const HARVEST = [
 /* ---------- 食品類別應用 ---------- */
 // dose：常見「香精／香辛料製品」添加量（占成品 %），約略值；kind:"seasoning" 表示撒粉調味料用量
 const FOOD_APPS = [
-  {id:"seasoning", zh:"調味料與醬料", icon:"🍜", ex:"泡麵調味包、雞粉、火鍋湯底、沙茶、魚露、河粉湯底", spices:["pepper","anise","cassia","clove","chili","ginger","lemongrass","tsaoko"], forms:"粉末、油樹脂、調味油、反應香精", dose:null, focus:"油樹脂比粉末顏色與強度穩定、微生物較低"},
-  {id:"snack", zh:"零食", icon:"🥔", ex:"洋芋片、米果、堅果、海苔", spices:["chili","pepper","ginger"], forms:"粉末撒粉", dose:{lo:6,typ:8,hi:10,kind:"seasoning"}, focus:"附著力、吸濕結塊、油炸後添加"},
+  {id:"seasoning", zh:"調味料與醬料", icon:"🍜", ex:"泡麵調味包、雞粉、火鍋湯底、沙茶、魚露、河粉湯底", spices:["pepper","anise","cassia","clove","chili","ginger","lemongrass","tsaoko","turmeric"], forms:"粉末、油樹脂、調味油、反應香精", dose:null, focus:"油樹脂比粉末顏色與強度穩定、微生物較低；複合調味料常含芹菜、芥末，屬歐盟需標示的過敏原"},
+  {id:"snack", zh:"零食", icon:"🥔", ex:"洋芋片、米果、堅果、海苔", spices:["chili","pepper"], forms:"粉末撒粉", dose:{lo:6,typ:8,hi:10,kind:"seasoning"}, focus:"附著力、吸濕結塊、油炸後添加"},
   {id:"meat", zh:"肉品與水產加工", icon:"🌭", ex:"香腸、火腿、越式肉團、魚丸、蟹肉棒", spices:["pepper","nutmeg","clove","chili","ginger"], forms:"粉末、油樹脂、注射液用水溶型", dose:{lo:.2,typ:.5,hi:1}, focus:"迷迭香萃取兼抗氧化；微生物要低"},
-  {id:"ready", zh:"即食與冷凍調理", icon:"🍱", ex:"便當、冷凍水餃、調理包", spices:["pepper","ginger","anise","cassia"], forms:"粉末、調味油", dose:null, focus:"蒸煮殺菌後香氣流失、凍藏氧化"},
+  {id:"ready", zh:"即食與冷凍調理", icon:"🍱", ex:"便當、冷凍水餃、調理包", spices:["pepper","ginger","anise","chili","turmeric"], forms:"粉末、調味油", dose:null, focus:"蒸煮殺菌後香氣流失、凍藏氧化"},
   {id:"bev", zh:"飲料", icon:"🧋", ex:"手搖飲、即飲茶、能量飲、機能飲、咖啡", spices:["ginger","cassia","lemongrass"], forms:"水溶性、乳化香精", dose:{lo:.05,typ:.1,hi:.2}, focus:"澄清度、pH、光照降解"},
-  {id:"alcohol", zh:"酒類", icon:"🍸", ex:"調酒、氣泡酒、精釀啤酒、利口酒", spices:["anise","cassia","ginger","lemongrass"], forms:"水溶性、浸漬萃取", dose:null, focus:"酒精濃度影響溶解度與香氣"},
+  {id:"alcohol", zh:"酒類", icon:"🍸", ex:"調酒、氣泡酒、精釀啤酒、利口酒", spices:["anise","cassia","ginger"], forms:"水溶性、浸漬萃取", dose:null, focus:"酒精濃度影響溶解度與香氣"},
   {id:"dairy", zh:"乳製品", icon:"🥛", ex:"優格、調味乳、冰淇淋、起司", spices:["cassia"], forms:"水溶性、乳化", dose:{lo:.05,typ:.1,hi:.2}, focus:"脂肪會吸附親脂香氣"},
-  {id:"bakery", zh:"烘焙", icon:"🥐", ex:"麵包、餅乾、蛋糕、月餅", spices:["cassia","nutmeg","clove","ginger","anise"], forms:"耐熱粉末、膠囊化", dose:{lo:.1,typ:.25,hi:.5}, focus:"180°C 以上烘烤損失大"},
-  {id:"candy", zh:"糖果與口香糖", icon:"🍬", ex:"硬糖、軟糖、口香糖、巧克力", spices:["cassia","ginger","clove"], forms:"油溶性、三乙酸甘油酯基底", dose:{lo:.1,typ:.2,hi:.5}, focus:"熬糖高溫；口香糖需長效釋放"},
-  {id:"plant", zh:"植物基食品", icon:"🌱", ex:"植物肉、燕麥奶、豆奶", spices:["pepper","nutmeg","ginger"], forms:"粉末、液體", dose:null, focus:"遮蔽豆腥味與穀物味"},
+  {id:"bakery", zh:"烘焙", icon:"🥐", ex:"麵包、餅乾、蛋糕、月餅", spices:["cassia","nutmeg","clove","ginger"], forms:"耐熱粉末、膠囊化", dose:{lo:.1,typ:.25,hi:.5}, focus:"180°C 以上烘烤損失大"},
+  {id:"candy", zh:"糖果與口香糖", icon:"🍬", ex:"硬糖、軟糖、口香糖、巧克力", spices:["cassia","ginger"], forms:"油溶性、三乙酸甘油酯基底", dose:{lo:.1,typ:.2,hi:.5}, focus:"熬糖高溫；口香糖需長效釋放"},
+  {id:"plant", zh:"植物基食品", icon:"🌱", ex:"植物肉、燕麥奶、豆奶", spices:["pepper","nutmeg"], forms:"粉末、液體", dose:null, focus:"遮蔽豆腥味與穀物味"},
   {id:"nutra", zh:"保健與運動營養", icon:"💊", ex:"蛋白粉、膠原蛋白、發泡錠、軟糖", spices:["ginger","turmeric","cassia"], forms:"粉末", dose:null, focus:"遮蔽苦味、魚腥味、維生素異味"},
   {id:"infant", zh:"嬰幼兒與醫療營養", icon:"🍼", ex:"嬰兒副食品、管灌配方", spices:[], forms:"粉末（極少量）", dose:null, focus:"法規最嚴，多數國家限制添加"},
 ];
@@ -105,15 +108,15 @@ const FOOD_APPS = [
 /* ---------- 跨產業機會 ---------- */
 const INDUSTRIES = [
   {id:"feed", zh:"畜禽飼料（植物性添加劑）", icon:"🐖", level:"低", use:"取代抗生素促生長、改善採食與腸道健康", mats:"肉桂醛、百里酚、香芹酚、辣椒素、大蒜素", note:"越南畜牧與飼料業規模大，可直接用精油與油樹脂", spices:["cassia","chili","clove"]},
-  {id:"aqua", zh:"水產飼料", icon:"🦐", level:"低", use:"誘食劑，讓蝦、魚吃得更快", mats:"大蒜、魚蝦水解物風味、胺基酸類誘食劑", note:"越南蝦與巴沙魚養殖是重要產業", spices:["ginger"]},
-  {id:"pet", zh:"寵物食品", icon:"🐈", level:"中", use:"適口性增強劑、遮蔽異味、主人聞得到的香氣", mats:"肝臟水解物、肉味反應香精、迷迭香萃取（抗氧化）", note:"要注意對貓狗有害的品項（如洋蔥、大蒜）", spices:["turmeric","ginger"]},
+  {id:"aqua", zh:"水產飼料", icon:"🦐", level:"低", use:"誘食劑，讓蝦、魚吃得更快", mats:"大蒜、魚蝦水解物風味、胺基酸類誘食劑", note:"越南蝦與巴沙魚養殖是重要產業；以大蒜與水解物為主，辛香料用量少", spices:[]},
+  {id:"pet", zh:"寵物食品", icon:"🐈", level:"中", use:"適口性增強劑、遮蔽異味、主人聞得到的香氣", mats:"肝臟水解物、肉味反應香精、迷迭香萃取（抗氧化）", note:"要注意對貓狗有害的品項（如洋蔥、大蒜）", spices:["turmeric"]},
   {id:"color", zh:"天然色素", icon:"🎨", level:"低", use:"用香辛料萃取物取代人工色素", mats:"紅椒油樹脂、薑黃素", note:"「清潔標示」趨勢帶動需求", spices:["chili","turmeric"]},
   {id:"preserve", zh:"天然防腐與抗氧化", icon:"🛡️", level:"中", use:"延長油脂與肉品保存期", mats:"迷迭香萃取、丁香酚、肉桂醛", note:"可用「天然來源」作為標示訴求", spices:["clove","cassia"]},
   {id:"pharma", zh:"醫藥", icon:"⚕️", level:"高", use:"兒童糖漿與咀嚼錠遮味、喉糖、貼布", mats:"薄荷醇、果香香精、辣椒素貼布、八角提取莽草酸", note:"需藥用規格與 GMP 文件", spices:["anise","chili","clove"]},
   {id:"nutraIng", zh:"保健食品原料", icon:"🧴", level:"中", use:"提高吸收率、機能成分", mats:"胡椒鹼（常與薑黃素搭配）、薑辣素、肉桂萃取", note:"以活性成分 % 計價，附加價值高", spices:["pepper","turmeric","ginger","cassia"]},
   {id:"oral", zh:"口腔護理", icon:"🪥", level:"中", use:"牙膏、漱口水、口氣清新劑", mats:"薄荷、留蘭香、丁香酚、肉桂、冷感劑", note:"雖不吞食仍依口腔產品法規管理", spices:["clove","cassia","anise"]},
   {id:"cosme", zh:"化妝品與個人護理", icon:"💄", level:"中", use:"護唇膏用食用香精、香氛、草本訴求", mats:"香草、薄荷、薑黃與薑萃取、香茅", note:"需化妝品法規（如過敏原標示）", spices:["turmeric","ginger","lemongrass"]},
-  {id:"tobacco", zh:"菸草、加熱菸、電子菸、尼古丁袋", icon:"🚬", level:"高", use:"調味與遮蔽刺激感", mats:"薄荷醇、香草、水果與甜味香精", note:"各國管制嚴格，部分國家禁止調味；雙乙醯在歐盟電子菸禁用", spices:["clove","cassia"]},
+  {id:"tobacco", zh:"菸草、加熱菸、電子菸、尼古丁袋", icon:"🚬", level:"高", use:"調味與遮蔽刺激感", mats:"薄荷醇、香草、水果與甜味香精", note:"各國管制嚴格，部分國家禁止調味；雙乙醯被英國主管機關（MHRA）指引列為電子菸液不應使用", spices:["clove"]},
   {id:"incense", zh:"薰香、線香、蠟燭", icon:"🕯️", level:"低", use:"宗教用線香、香氛", mats:"肉桂、八角、沉香、香茅", note:"可用次級品或下腳料，提高原料利用率", spices:["cassia","anise","lemongrass"]},
   {id:"agri", zh:"農業與居家驅蟲", icon:"🦟", level:"中", use:"天然驅蚊、生物農藥、穀倉防蟲", mats:"香茅油、丁香油、肉桂油", note:"多數國家需登記為農藥或環境用藥", spices:["lemongrass","clove","cassia"]},
   {id:"bait", zh:"釣餌", icon:"🎣", level:"低", use:"魚餌誘食", mats:"大蒜、八角、茴香、水果香精", note:"量小但門檻低", spices:["anise"]},
@@ -188,12 +191,12 @@ const RISK_DIMS = [
   {id:"eto",zh:"環氧乙烷"},{id:"adult",zh:"摻假"},{id:"metal",zh:"重金屬"},
 ];
 const RISK = {
-  pepper:    {micro:3,myco:2,pest:2,eto:2,adult:2,metal:1, note:"沙門氏菌是胡椒最常見的退貨原因；曾有木瓜籽摻假。"},
-  cassia:    {micro:2,myco:1,pest:1,eto:2,adult:2,metal:1, note:"香豆素含量、二氧化硫與以其他樹皮混充需注意。"},
-  anise:     {micro:1,myco:2,pest:1,eto:1,adult:3,metal:1, note:"混入日本莽草會造成神經毒性，需做鑑別。"},
+  pepper:    {micro:3,myco:2,pest:2,eto:2,adult:2,metal:1, note:"美國 FDA 檢出進口香料批次約 6.6% 帶沙門氏菌（不分品項），胡椒是主要受檢香料之一；曾有木瓜籽摻假。", src:"https://www.fda.gov/food/cfsan-risk-safety-assessments/questions-answers-improving-safety-spices"},
+  cassia:    {micro:2,myco:1,pest:1,eto:2,adult:2,metal:1, note:"雷達之外最重要的是香豆素：出口歐盟要以成品上限回推用量。另注意二氧化硫與以其他樹皮混充。", src:"https://www.legislation.gov.uk/eur/2008/1334/annex/III/data.pdf"},
+  anise:     {micro:1,myco:2,pest:1,eto:1,adult:3,metal:1, note:"混入日本莽草會造成神經毒性，需做鑑別（FDA 2003 年警告）。", src:"https://www.nutraingredients.com/Article/2003/09/11/FDA-warning-on-star-anise-teas/"},
   chili:     {micro:2,myco:3,pest:3,eto:2,adult:3,metal:1, note:"黃麴毒素、赭麴毒素與蘇丹紅等染料是重點檢驗項目。"},
   ginger:    {micro:2,myco:2,pest:2,eto:1,adult:1,metal:1, note:"乾薑粉需注意黴菌毒素與農藥。"},
-  turmeric:  {micro:2,myco:2,pest:1,eto:1,adult:3,metal:3, note:"曾有以鉻酸鉛增色，需檢測鉛。"},
+  turmeric:  {micro:2,myco:2,pest:1,eto:1,adult:3,metal:3, note:"孟加拉曾有以鉻酸鉛（工業黃色顏料）增色，Stanford 研究追溯到民眾血鉛偏高；需檢測鉛。", src:"https://news.stanford.edu/stories/2019/09/lead-found-turmeric"},
   lemongrass:{micro:1,myco:1,pest:2,eto:1,adult:1,metal:1, note:"鮮品重點在農藥；精油重點在檸檬醛含量。"},
   clove:     {micro:1,myco:1,pest:1,eto:1,adult:2,metal:1, note:"曾有以已萃油的丁香混充。"},
   nutmeg:    {micro:2,myco:3,pest:1,eto:1,adult:1,metal:1, note:"黃麴毒素是最主要的退貨原因。"},
@@ -219,7 +222,7 @@ const GLOSSARY = [
   {k:"席夫鹼反應",v:"醛類香料與蛋白質結合，造成香氣消失與變色。"},
   {k:"活度係數",v:"香氣分子在溶劑中「想不想逃出來」。大於 1 容易逸出，小於 1 被溶劑留住。"},
   {k:"適口性增強劑",v:"寵物食品噴在外層，讓貓狗更愛吃的風味料。"},
-  {k:"環氧乙烷 EtO",v:"一種燻蒸殺菌劑，歐盟禁止用於食品；2020 年後香辛料出口歐盟常被要求檢測。"},
+  {k:"環氧乙烷 EtO",v:"一種燻蒸殺菌劑。歐盟不允許作植物保護用途；2020 年印度芝麻因殘留在歐洲大量召回。香辛料出口歐盟前建議檢測，並改用蒸汽殺菌。"},
 ];
 
 /* ---------- 型態選擇決策 ---------- */
@@ -248,7 +251,8 @@ function treeAdvice(a){
 /* ---------- 果汁：糖酸比（°Brix / 酸度） ---------- */
 // FAO《Fruit and vegetable processing》表列果汁飲料常用糖酸比；柳橙另附 Tetra Pak Orange Book 與 USDA Grade A
 const JUICE_RATIO = [
-  {id:"orange",zh:"柳橙",lo:10,hi:14,ideal:12,src:"FAO"},
+  {id:"orange",zh:"柳橙（果汁飲料）",lo:10,hi:14,ideal:12,src:"FAO"},
+  {id:"orangeTP",zh:"柳橙汁（美國 A 級）",lo:12.5,hi:20.5,ideal:15,src:"TP"},
   {id:"apple",zh:"蘋果",lo:10,hi:18,ideal:15,src:"FAO"},
   {id:"pineapple",zh:"鳳梨",lo:10,hi:16,ideal:16,src:"FAO"},
   {id:"passion",zh:"百香果（加糖稀釋）",lo:8,hi:15,ideal:null,src:"FAO"},
@@ -271,9 +275,21 @@ const STERIL = [
 const AROMA_GROUPS = [
   {id:"ester", zh:"酯類（果香前調）",   ex:"丁酸乙酯、乙酸異戊酯", col:"#7A9E87", ret:{past:85,hot:72,uht:70,retort:25}, k:.045, acid:true,  note:"最易揮發也最易水解，酸性下會產生丁酸等異味"},
   {id:"green", zh:"青香醇醛",           ex:"順-3-己烯醇",         col:"#5A8A8A", ret:{past:80,hot:68,uht:65,retort:20}, k:.02,  acid:false, note:"「現榨感」來源，加熱後最先消失"},
-  {id:"citral",zh:"檸檬醛（柑橘）",     ex:"檸檬醛",              col:"#C4C470", ret:{past:90,hot:80,uht:78,retort:40}, k:.08,  acid:true,  note:"酸性下會環化降解，產生藥味、老化味"},
+  {id:"citral",zh:"檸檬醛（柑橘）",     ex:"檸檬醛",              col:"#C4C470", ret:{past:90,hot:80,uht:78,retort:40}, k:.08,  acid:true,  warn:true, note:"酸性下會環化降解，產生藥味、老化味。⚠ 實際流失可能比此模型快很多（酸性飲料常數週即明顯劣化），請以保存試驗校正"},
   {id:"terp",  zh:"萜烯（柑橘皮油）",   ex:"檸檬烯",              col:"#D9A53F", ret:{past:88,hot:80,uht:80,retort:45}, k:.03,  acid:false, note:"易氧化，也會被 PET 瓶與瓶蓋吸附（風味吸附）"},
   {id:"terpol",zh:"萜醇（花香）",       ex:"芳樟醇、香葉醇",      col:"#6B7FA3", ret:{past:90,hot:84,uht:82,retort:50}, k:.02,  acid:true,  note:"酸性下會轉成其他萜醇，花香變調"},
   {id:"lact",  zh:"內酯（桃、椰）",     ex:"γ-壬內酯",            col:"#8AA8A8", ret:{past:95,hot:92,uht:90,retort:75}, k:.01,  acid:false, note:"耐熱，適合當殺菌後仍要保留的骨架"},
   {id:"furan", zh:"呋喃酮／香草醛（甜感）",ex:"草莓呋喃酮、香草醛",col:"#A87BA8", ret:{past:97,hot:95,uht:93,retort:80}, k:.006, acid:false, note:"最耐熱；但長期保存可能褐變"},
+];
+
+/* ---------- 法規與資料來源 ---------- */
+const REG_SOURCES = [
+  {t:"歐盟 1334/2008 附件 III",url:"https://www.legislation.gov.uk/eur/2008/1334/annex/III/data.pdf",d:"香料法規；含香豆素等物質在各類食品的上限"},
+  {t:"英國 MHRA 電子菸成分指引",url:"https://www.gov.uk/government/publications/chapter-6-ingredient-guidance-northern-ireland/advice-on-ingredients-in-nicotine-containing-liquids-in-electronic-cigarettes-and-refill-containers",d:"列出雙乙醯、2,3-戊二酮等不應用於電子菸液的成分（指引，非法條）"},
+  {t:"美國 FDA 香料安全問答",url:"https://www.fda.gov/food/cfsan-risk-safety-assessments/questions-answers-improving-safety-spices",d:"進口香料批次沙門氏菌約 6.6%"},
+  {t:"Food Safety News：芝麻環氧乙烷召回",url:"https://www.foodsafetynews.com/2020/09/multi-country-recalls-due-to-ethylene-oxide-in-sesame-seeds/",d:"2020 年歐洲因印度芝麻環氧乙烷殘留大規模召回"},
+  {t:"FAO 果蔬加工手冊",url:"https://www.fao.org/3/Y2515E/y2515e10.htm",d:"果汁飲料常用糖酸比"},
+  {t:"Tetra Pak Orange Book",url:"https://orangebook.tetrapak.com/chapter/orange-juice-quality-and-categories",d:"柳橙汁糖酸比偏好與美國 A 級範圍"},
+  {t:"台灣《食品添加物使用範圍及限量暨規格標準》",url:"",d:"台灣香料與添加物的使用範圍，請至衛福部食藥署查最新版"},
+  {t:"越南衛生部 Circular 24/2019/TT-BYT",url:"",d:"越南食品添加物管理規定，請查最新修訂"},
 ];

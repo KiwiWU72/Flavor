@@ -82,7 +82,7 @@ const FLAVOR_DB = [
   {id:"ethylMaltol",      zh:"乙基麥芽酚",      en:"Ethyl Maltol",       cas:"4940-11-8",  grp:"furanone", otv:80,    vp:5.2,    logP:0.49,  lim:300,  conc:50,  price:380,  profile:"焦糖、棉花糖",       tstab:.88, col:"#C49A6C"},
   {id:"isoamylAcetate",   zh:"乙酸異戊酯",      en:"Isoamyl Acetate",    cas:"123-92-2",   grp:"ester",    otv:2.0,   vp:667,    logP:2.26,  lim:100,  conc:10,  price:120,  profile:"香蕉、梨子",         tstab:.30, col:"#8BA88A"},
   {id:"benzaldehyde",     zh:"苯甲醛",          en:"Benzaldehyde",       cas:"100-52-7",   grp:"aldehyde", otv:350,   vp:133,    logP:1.48,  lim:50,   conc:5,   price:180,  profile:"苦杏仁、櫻桃",       tstab:.70, col:"#9B8FA3"},
-  {id:"diacetyl",         zh:"雙乙醯",          en:"Diacetyl",           cas:"431-03-8",   grp:"ketone",   otv:0.005, vp:5466,   logP:-1.34, lim:5,    conc:0.5, price:320,  profile:"奶油、乳脂",         tstab:.40, col:"#C4A882", note:"⚠ 吸入毒性：粉體與加熱揮發環境需防護；歐盟電子菸禁用，部分品牌要求「不含雙乙醯」。替代品需另評估（2,3-戊二酮也有類似疑慮）。"},
+  {id:"diacetyl",         zh:"雙乙醯",          en:"Diacetyl",           cas:"431-03-8",   grp:"ketone",   otv:0.005, vp:5466,   logP:-1.34, lim:5,    conc:0.5, price:320,  profile:"奶油、乳脂",         tstab:.40, col:"#C4A882", note:"⚠ 吸入毒性：粉體與加熱揮發環境需防護；英國主管機關（MHRA）指引列為電子菸液不應使用，部分品牌要求「不含雙乙醯」。替代品需另評估（2,3-戊二酮也有類似疑慮）。"},
   {id:"citral",           zh:"檸檬醛",          en:"Citral",             cas:"5392-40-5",  grp:"aldehyde", otv:32,    vp:36,     logP:3.45,  lim:200,  conc:15,  price:520,  profile:"檸檬、萊姆",         tstab:.50, col:"#C4C470"},
   {id:"geraniol",         zh:"香葉醇",          en:"Geraniol",           cas:"106-24-1",   grp:"terpene",  otv:75,    vp:3.5,    logP:3.56,  lim:500,  conc:10,  price:2200, profile:"玫瑰、荔枝、花蜜",   tstab:.60, col:"#A88AA8"},
   {id:"gammaNonalactone", zh:"γ-壬內酯",        en:"γ-Nonalactone",      cas:"104-61-0",   grp:"lactone",  otv:30,    vp:3.2,    logP:2.98,  lim:150,  conc:8,   price:4500, profile:"椰子、水蜜桃",       tstab:.82, col:"#8AA8A8"},
@@ -1321,7 +1321,7 @@ function SalesMap(){
   return(
     <div>
       <Head lbl="Map · Where Spices Go" title="應用地圖：哪種香料賣給哪些產業"
-        sub="顏色越深代表越常用。點上方香料名稱可只看那一種，滑鼠移到格子上看說明。分數為依常見用途整理的定性評估，不是市場數據。"/>
+        sub="顏色越深代表越常用。點上方香料名稱可只看那一種，滑鼠移到格子上看說明。分數為依常見用途整理的定性評估，不是市場數據；嬰幼兒營養因法規限制幾乎不用辛香料，未列入。"/>
       <div className="card" style={{padding:16,marginBottom:14}}>
         <div style={{display:"flex",gap:6,marginBottom:10,flexWrap:"wrap",alignItems:"center"}}>
           <button className={`btn${grp==="food"?" on":""}`} onClick={()=>setGrp("food")}>食品類別</button>
@@ -1424,10 +1424,10 @@ function RetentionMatrix(){
   );
 }
 
-function DecayChart({proc,temp,ph}){
+function DecayChart({proc,temp,ph,q10v=2}){
   const W=760,H=320,ML=50,MR=150,MT=14,MB=40,N=12;
   const sx=m=>ML+m/N*(W-ML-MR),sy=v=>MT+(1-v/100)*(H-MT-MB);
-  const q10=Math.pow(2,(temp-25)/10);
+  const q10=Math.pow(q10v,(temp-25)/10);
   const acidF=ph<4?Math.pow(10,(4-ph)*.38):1;
   const series=AROMA_GROUPS.map(g=>{const k=g.k*q10*(g.acid?acidF:1),r0=g.ret[proc];
     const pts=Array.from({length:N+1},(_,m)=>r0*Math.exp(-k*m));
@@ -1446,9 +1446,10 @@ function DecayChart({proc,temp,ph}){
       <text x={ML+4} y={sy(50)-5} fontSize={10} fill="#D97706">剩一半：明顯「沒味道」</text>
       <text x={(ML+W-MR)/2} y={H-6} textAnchor="middle" fontSize={11} fill="var(--muted)">殺菌後保存月數</text>
       {series.map(s=><g key={s.g.id}>
-        <path d={path(s.pts)} fill="none" stroke={s.g.col} strokeWidth={2.5}/>
+        <path d={path(s.pts)} fill="none" stroke={s.g.col} strokeWidth={2.5} strokeDasharray={s.g.warn?"7,4":undefined}/>
         <circle cx={sx(0)} cy={sy(s.pts[0])} r={3.5} fill={s.g.col}/>
-        <text x={W-MR+8} y={s.ly} fontSize={11} fill={s.g.col}>{s.g.zh.replace(/（.*）/,"")} {Math.round(s.end)}%</text></g>)}
+        <text x={W-MR+8} y={s.ly} fontSize={11} fill={s.g.col}>{s.g.zh.replace(/（.*）/,"")} {Math.round(s.end)}%{s.g.warn?" ⚠":""}</text></g>)}
+      {series.some(s=>s.g.warn)&&<text x={ML+4} y={H-MB-8} fontSize={10} fill="#FCD34D">虛線 ⚠：模型可能低估流失，需保存試驗校正</text>}
     </svg>
   );
 }
@@ -1459,11 +1460,12 @@ function JuiceTab(){
   const [proc,setProc]=useState("hot");
   const [temp,setTemp]=useState(25);
   const [ph,setPh]=useState(3.6);
+  const [q10v,setQ10v]=useState(2);
   const ratio=acid>0?brix/acid:0;
   const hint=ratio<10?"偏酸：果香酯類與柑橘味會更尖銳，可考慮提高甜度或加香草醛、乙基麥芽酚等圓潤甜感香料。"
     :ratio>18?"偏甜：口感容易「膩、平」，果香感變弱，可提高酸度或加強酯類、柑橘前調。"
     :"多數果汁的常見區間，酸甜平衡。";
-  const q10=Math.pow(2,(temp-25)/10),acidF=ph<4?Math.pow(10,(4-ph)*.38):1;
+  const q10=Math.pow(q10v,(temp-25)/10),acidF=ph<4?Math.pow(10,(4-ph)*.38):1;
   const est=AROMA_GROUPS.map(g=>{const k=g.k*q10*(g.acid?acidF:1);return{g,half:Math.log(2)/k};}).sort((a,b)=>a.half-b.half);
   return(
     <div>
@@ -1510,13 +1512,14 @@ function JuiceTab(){
       </div>
       <div className="card" style={{padding:16}}>
         <div className="lbl" style={{marginBottom:4}}>殺菌後保存期間的香氣衰減速度</div>
-        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:8}}>選殺菌方式、保存溫度與 pH，看香氣在 12 個月內怎麼掉。溫度每高 10°C，衰減約快一倍。</div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:8}}>選殺菌方式、保存溫度與 pH，看香氣在 12 個月內怎麼掉。溫度影響用 Q10 假設（預設每高 10°C 快一倍），可自行調整。</div>
         <div style={{display:"flex",gap:14,flexWrap:"wrap",marginBottom:10,alignItems:"center"}}>
           <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>{STERIL.map(p=><button key={p.id} className={`btn${proc===p.id?" on":""}`} onClick={()=>setProc(p.id)}>{p.zh}</button>)}</div>
           <label style={{fontSize:".7rem",color:"var(--txt2)",minWidth:170}}>保存溫度 {temp}°C<input type="range" min={4} max={40} step={1} value={temp} onChange={e=>setTemp(Number(e.target.value))}/></label>
           <label style={{fontSize:".7rem",color:"var(--txt2)",minWidth:170}}>pH {ph.toFixed(1)}<input type="range" min={2.5} max={6} step={.1} value={ph} onChange={e=>setPh(Number(e.target.value))}/></label>
+          <label style={{fontSize:".7rem",color:"var(--txt2)",minWidth:170}} title="溫度每升高 10°C，衰減速度變成幾倍。預設 2 為假設值，請研發依實測修改">溫度係數 Q10 = {q10v.toFixed(1)}（假設值）<input type="range" min={1.5} max={4} step={.1} value={q10v} onChange={e=>setQ10v(Number(e.target.value))}/></label>
         </div>
-        <div className="scroll-x"><DecayChart proc={proc} temp={temp} ph={ph}/></div>
+        <div className="scroll-x"><DecayChart proc={proc} temp={temp} ph={ph} q10v={q10v}/></div>
         <div style={{fontSize:".74rem",color:"var(--txt2)",marginTop:8}}>
           <b>半衰期（剩一半所需月數）最短：</b>{est.slice(0,3).map(e=>`${e.g.zh.replace(/（.*）/,"")} 約 ${e.half<1?"<1":e.half.toFixed(1)} 個月`).join("、")}
         </div>
@@ -1536,7 +1539,7 @@ function IndustryTab(){
   return(
     <div>
       <Head lbl="Beyond Food" title="跨產業機會：容易被忽略的 13 個產業"
-        sub="切入難度「低」代表可直接用現有原料延伸；「高」代表需要額外規格、認證或法規文件。"/>
+        sub="切入難度「低」代表可直接用現有原料延伸；「高」代表需要額外規格、認證或法規文件。難度為內部判斷，尚無市場規模數據支撐。"/>
       <div style={{display:"flex",gap:6,marginBottom:12,flexWrap:"wrap"}}>
         {["全部","低","中","高"].map(l=><button key={l} className={`btn${lv===l?" on":""}`} onClick={()=>setLv(l)}>{l==="全部"?"全部":`切入難度：${l}`}</button>)}
       </div>
@@ -1615,13 +1618,13 @@ function SpiceTab(){
               <div style={{fontSize:".6rem",color:"var(--muted)"}}>{x.k}</div>
               <div style={{fontSize:".76rem",fontWeight:700}}>{x.v}</div></div>)}
           </div>
-          {sp.origin&&<div style={{fontSize:".72rem",color:"var(--txt2)",marginBottom:6}}><b>越南主要產區：</b>{sp.origin} {sp.originSrc&&<a href={sp.originSrc} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>來源</a>}</div>}
-          <div style={{fontSize:".72rem",color:"#C4A882"}}>{sp.note}</div>
+          <div style={{fontSize:".72rem",color:"var(--txt2)",marginBottom:6}}><b>越南主要產區：</b>{sp.origin||"待補（尚未查到可引用來源）"} {sp.originSrc&&<a href={sp.originSrc} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>來源</a>}</div>
+          <div style={{fontSize:".72rem",color:"#C4A882"}}>{sp.note} {sp.noteSrc&&<a href={sp.noteSrc} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>來源</a>}</div>
         </div>
         <div className="card" style={{padding:15}}>
           <div className="lbl" style={{marginBottom:4}}>食品安全風險雷達（越外圈越需注意）</div>
           <RadarChart data={radar}/>
-          <div style={{fontSize:".72rem",color:"var(--txt2)",lineHeight:1.7}}>{rk.note}</div>
+          <div style={{fontSize:".72rem",color:"var(--txt2)",lineHeight:1.7}}>{rk.note} {rk.src&&<a href={rk.src} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>來源</a>}</div>
           <div style={{fontSize:".6rem",color:"var(--muted)",marginTop:4}}>定性評估，依常見退貨與檢驗重點整理；出口前以目標市場法規與客戶要求為準。</div>
         </div>
       </div>
@@ -1690,6 +1693,7 @@ function BriefForm(){
     {k:"proc",l:"製程與最高溫度、時間"},{k:"ph",l:"pH／水活性"},{k:"shelf",l:"保存期與保存溫度"},
     {k:"form",l:"需要的型態（液體／粉末／油溶／乳化）"},{k:"label",l:"標示訴求（天然、清真、素食、無過敏原）"},
     {k:"cost",l:"目標成本（每公斤成品可接受多少香料成本）"},{k:"mkt",l:"出口國家或銷售市場"},
+    {k:"allergen",l:"過敏原限制（如芹菜、芥末、麩質）"},
     {k:"ref",l:"參考樣品或競品"},{k:"vol",l:"預估年用量"},{k:"due",l:"打樣期限"},
   ];
   const [v,setV]=useState({});
@@ -1761,6 +1765,13 @@ function GlossaryTab(){
         {GLOSSARY.map(g=><div key={g.k} className="card" style={{padding:12}}>
           <div style={{fontWeight:700,fontSize:".84rem",marginBottom:4}}>{g.k}</div>
           <div style={{fontSize:".74rem",color:"var(--txt2)",lineHeight:1.7}}>{g.v}</div></div>)}
+      </div>
+      <div className="card" style={{padding:16,marginTop:14}}>
+        <div className="lbl" style={{marginBottom:6}}>法規與資料來源（原始文件）</div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",lineHeight:1.9}}>
+          {REG_SOURCES.map(r=><div key={r.t}>• {r.url?<a href={r.url} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>{r.t}</a>:<b>{r.t}</b>}：{r.d}</div>)}
+        </div>
+        <div style={{fontSize:".62rem",color:"var(--muted)",marginTop:6}}>網站內容於 2026-12 依上述來源查核；法規會更新，對外使用前請再確認最新版本。</div>
       </div>
     </div>
   );
