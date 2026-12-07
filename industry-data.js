@@ -9,6 +9,10 @@ const SY_SRC = {
   recipe:"https://www.symrise.com/taste-nutrition-health/food-beverage/our-unique-recipe/",
   mutares:"https://www.symrise.com/fileadmin/symrise/News/2026/pdf/260901_Symrise_PR_Mutares.pdf",
   ar25:"https://symrise.com/corporatereport/2025/home/Symrise_GB25_Lagebericht_EN_geschuetzt.pdf",
+  tks:"https://finance-frontend-pc-dist.west.edge.storage-yahoo.jp/disclosure/20260515/20260514535908.pdf",
+  hsg:"https://www2.jpx.co.jp/disc/49580/081220251106589718_tse-acedjpsm-49580-20251107349580-ixbrl.htm",
+  hsgReg:"https://the-shashi.com/tse/4958/financials/region/",
+  ogw:"https://job.mynavi.jp/28/pc/search/corp53569/outline.html",
   honey:"https://www.thgeyer.com/en/ingredients/shop/products/Honey-Flavour-SY655556",
   giv:"https://www.givaudan.com/files/giv-2025-financial-summary.pdf",
   iff:"https://www.businesswire.com/news/home/20260211087848/en/IFF-Reports-Fourth-Quarter-and-Full-Year-2025-Results",
@@ -92,6 +96,16 @@ const COMPETITORS = [
     s:"寵物食品、嬰兒食品、薄荷醇等利基領先，原料後向整合。",w:"寵物食品持平、芳香化學品受亞洲擠壓、併購減損。",col:"#D97706",src:"fy25"},
   {id:"iff",zh:"IFF 國際香料香精",hq:"美國",tot:"US$108.9 億（報告 −5%，可比 +2%）",seg:"Taste US$24.8 億（可比 +4%）",eurBn:2.2,margin:"—",
     s:"總營收最大，另有食品原料、生物科技、香水部門。",w:"持續出售非核心事業，報告營收下滑。",col:"#6B9AC4",src:"iff"},
+  // 日系前三大（依營收）。日圓以約 ¥165/€ 換算
+  {id:"tks",jp:true,zh:"高砂香料 Takasago",hq:"日本（東京）",tot:"¥2,251 億（2026/3 年度，−1.8%）",seg:"香料（Flavor）¥1,226 億；香水 ¥758 億；芳香原料 ¥162 億；精細化學 ¥91 億",eurBn:.74,margin:"營業利益 ¥81 億（−47%）",
+    s:"日本最大、全球第一梯隊之後的領頭羊；香料、香水、芳香原料、精細化學（不對稱合成、薄荷醇）一條龍；營收分布：日本 34%、美洲 25%、亞太 22%、歐非中東 19%。",
+    w:"獲利大幅下滑：營業利益減少 47%，美洲營收 −11%、精細化學 −8.7%；公司預估 2026 年度營收 ¥2,400 億、營業利益回升到 ¥110 億。",col:"#E5484D",src:"tks"},
+  {id:"hsg",jp:true,zh:"長谷川香料 T. Hasegawa",hq:"日本（東京）",tot:"¥735 億（2025/9 年度，+2.6%）",seg:"以食品香料為主（未公開部門拆分，圖中用總營收）",eurBn:.45,margin:"營業利益率 11.6%",
+    s:"財務非常穩健（自有資本比率 83.5%）；海外約占一半：美國 20%、中國 17%、其他亞洲 11%；新增中國平湖子公司。",
+    w:"賺錢能力變弱：營業利益 −9.1%，利益率從 13.1% 降到 11.6%；日本本業只成長 0.4%。",col:"#F2C14E",src:"hsg"},
+  {id:"ogw",jp:true,zh:"小川香料 Ogawa",hq:"日本（東京）",tot:"集團 ¥445 億（2025/12 年度）",seg:"食品飲料香料為主，另有日用品香精與香料原料（圖中用集團營收）",eurBn:.27,margin:"未上市，未公開",
+    s:"1893 年創業的老牌；東南亞布局深：印尼、泰國、新加坡、台灣、上海子公司，胡志明市與馬尼拉設辦事處；2026 年新設岡山第二工廠。",
+    w:"三家中規模最小、未上市，公開財務資訊少（數字取自官方徵才頁）。",col:"#7CC47F",src:"ogw"},
 ];
 
 const SY_VN = [
@@ -99,5 +113,6 @@ const SY_VN = [
   ["他們同時是客戶也是對手","大廠會向產地買原料或精油、油樹脂，再做成香精賣給食品廠。對大廠賣原料要拼規格穩定與文件；直接賣食品廠時，則是跟他們的成品香精競爭。"],
   ["天然與鹹味在成長","2025 年 Symrise 的天然與鹹味香料中個位數成長，正好是辛香料油樹脂、精油的主場。"],
   ["寵物食品是大廠重押的領域","Diana 部門做寵物適口性，辛香料萃取物（抗氧化、風味）有切入空間，但 2025 年市場持平，要挑對產品。"],
+  ["日系廠就在我們旁邊","小川香料在胡志明市有辦事處、在印尼與泰國有子公司；長谷川有一成營收來自中國以外的亞洲。日系廠重視規格一致與文件，是可以開發的原料客戶，也是當地成品香精的競爭者。"],
   ["避開大宗芳香化學品","芳香化學品連 Symrise 都被亞洲廠商擠壓，越南公司不宜在這裡硬拚價格，應強調天然、產地與獨特性。"],
 ];

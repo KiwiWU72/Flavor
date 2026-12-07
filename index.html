@@ -1832,13 +1832,16 @@ function SyTimeline({pick,setPick}){
   );
 }
 function CompBar(){
-  const W=760,LW=190,RW=120,RH=40,TOP=10,H=TOP+RH*COMPETITORS.length+26,MAX=4.5;
+  const W=760,LW=190,RW=120,RH=36,TOP=10,H=TOP+RH*COMPETITORS.length+26+18,MAX=4.5;
   const sx=v=>LW+v/MAX*(W-LW-RW);
   return(
     <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="四大香精公司風味相關部門營收比較">
       {[0,1,2,3,4].map(t=><g key={t}><line x1={sx(t)} y1={TOP} x2={sx(t)} y2={H-22} stroke="rgba(42,51,72,.6)" strokeDasharray="3,3"/>
         <text x={sx(t)} y={H-6} textAnchor="middle" fontSize={10} fill="var(--muted)">€{t}bn</text></g>)}
-      {COMPETITORS.map((c,i)=>{const y=TOP+RH*i;return <g key={c.id}>
+      {(()=>{const k=COMPETITORS.findIndex(c=>c.jp);const y=TOP+RH*k+4;return <g>
+        <line x1={20} y1={y} x2={W-20} y2={y} stroke="var(--border)" strokeDasharray="4,3"/>
+        <text x={W-20} y={y+13} textAnchor="end" fontSize={10} fill="var(--muted)">↓ 日系前三大（長谷川、小川為總營收）</text></g>;})()}
+      {COMPETITORS.map((c,i)=>{const y=TOP+RH*i+(c.jp?18:0);return <g key={c.id}>
         <text x={LW-10} y={y+RH/2+4} textAnchor="end" fontSize={12} fontWeight={c.id==="sym"?800:500} fill={c.id==="sym"?"#D97706":"var(--txt2)"}>{c.zh}</text>
         <rect x={LW} y={y+8} width={sx(c.eurBn)-LW} height={RH-16} rx={4} fill={c.col} fillOpacity={c.id==="sym"?.95:.6}>
           <title>{`${c.zh}：${c.seg}`}</title></rect>
@@ -1852,7 +1855,7 @@ function SymriseTab(){
   return(
     <div>
       <Head lbl="Competitor · Symrise" title="Symrise 與主要競爭對手"
-        sub="Symrise（德國德之馨）是全球前四大香精香料公司。以下整理它的主力香型、原料與工廠、過去併購、未來目標、優勢與劣勢，並和 Givaudan、IFF、dsm-firmenich 比較。數字取自 2025 年報與新聞稿（2026 年發布），每項附來源。"/>
+        sub="Symrise（德國德之馨）是全球前四大香精香料公司。以下整理它的主力香型、原料與工廠、過去併購、未來目標、優勢與劣勢，並和 Givaudan、IFF、dsm-firmenich 以及日系前三大（高砂、長谷川、小川）比較。數字取自 2025 年報與新聞稿（2026 年發布），每項附來源。"/>
       <div className="grid-auto" style={{marginBottom:14}}>
         {SY_KPI.map(k=><div key={k.l} className="card" style={{padding:13}}>
           <div style={{fontSize:"1.5rem",fontWeight:900,color:"#D97706"}}>{k.v}</div>
@@ -1914,8 +1917,8 @@ function SymriseTab(){
       </div>
 
       <div className="card" style={{padding:16,marginBottom:14}}>
-        <div className="lbl" style={{marginBottom:4}}>四大廠比較：風味相關部門營收（2025）</div>
-        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:6}}>各公司部門範圍不同：Symrise 含寵物食品、dsm-firmenich 含質地與營養原料、IFF 只算 Taste。瑞郎與美元以 2025 年約略匯率換算成歐元，只看量級。</div>
+        <div className="lbl" style={{marginBottom:4}}>全球四大＋日系前三大：風味相關營收（2025 年度）</div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:6}}>各公司部門範圍不同：Symrise 含寵物食品、dsm-firmenich 含質地與營養原料、IFF 只算 Taste。瑞郎、美元、日圓（約 ¥165/€）以約略匯率換算成歐元，只看量級。日系各家年度結束月份不同（高砂 3 月、長谷川 9 月、小川 12 月）。</div>
         <div className="scroll-x"><CompBar/></div>
         <div className="scroll-x" style={{marginTop:10}}>
           <table style={{width:"100%",borderCollapse:"collapse",fontSize:".7rem",minWidth:640}}>
@@ -1944,7 +1947,7 @@ function SymriseTab(){
         <ul style={{fontSize:".7rem",color:"var(--txt2)",lineHeight:1.9,paddingLeft:18,margin:0}}>
           {[["ar25","Symrise 2025 年報（管理報告，英文 PDF）"],["fy25","Symrise 2025 全年業績新聞稿"],["invest","Symrise 投資人簡介（策略、市占、2028 目標）"],
             ["history","Symrise 公司歷史"],["recipe","Symrise 食品飲料香型平台"],["mutares","出售萜烯業務新聞稿（2026-09-01）"],
-            ["giv","Givaudan 2025 財務摘要"],["iff","IFF 2025 全年業績"],["dsm","dsm-firmenich 2025 全年業績"],["honey","TH Geyer：Symrise 蜂蜜香精 SY655556"]]
+            ["giv","Givaudan 2025 財務摘要"],["tks","高砂香料 2026/3 年度決算說明"],["hsg","長谷川香料 2025/9 決算短信"],["hsgReg","長谷川香料地域別營收"],["ogw","小川香料公司概要（徵才頁）"],["iff","IFF 2025 全年業績"],["dsm","dsm-firmenich 2025 全年業績"],["honey","TH Geyer：Symrise 蜂蜜香精 SY655556"]]
             .map(([k,t])=><li key={k}><a href={SY_SRC[k]} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>{t}</a></li>)}
         </ul>
       </div>
