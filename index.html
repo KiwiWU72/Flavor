@@ -11,6 +11,7 @@
 <script src="https://unpkg.com/3dmol@2.4.2/build/3Dmol-min.js"></script>
 <script src="spice-data.js"></script>
 <script src="mol3d.js"></script>
+<script src="industry-data.js"></script>
 <style>
 :root{--bg:#0F1117;--panel:#161B27;--card:#1E2535;--card2:#232B3E;--border:#2A3348;
   --txt:#E2E8F0;--txt2:#94A3B8;--muted:#64748B;--slate:#6B7FA3;}
@@ -69,7 +70,7 @@ window.addEventListener('unhandledrejection',function(e){
 });
 </script>
 <script type="text/babel">
-const {useState,useMemo,useCallback} = React;
+const {useState,useMemo,useCallback,useRef} = React;
 
 /* ========== DATA LAYER - edit freely in GitHub ========== */
 
@@ -494,6 +495,7 @@ function App() {
     {k:"ind",  t:"跨產業機會"},
     {k:"spice",t:"辛香料圖鑑"},
     {k:"tools",t:"業務工具"},
+    {k:"symrise",t:"Symrise 與對手"},
     {k:"gloss",t:"名詞白話"},
   ];
   const appObj=APPS.find(a=>a.id===app);
@@ -640,6 +642,7 @@ function App() {
         {mode==="sales"&&tabKey==="spice"&&<SpiceTab/>}
         {mode==="sales"&&tabKey==="tools"&&<ToolsTab/>}
         {mode==="sales"&&tabKey==="gloss"&&<GlossaryTab/>}
+        {mode==="sales"&&tabKey==="symrise"&&<SymriseTab/>}
         {mode==="rd"&&tab===0&&<Tab1/>}
         {mode==="rd"&&tab===1&&<Tab2 SLV={SLV} setS={setS} radar={radar} wLogP={wLogP} estPpm={estPpm} aromaCost={aromaCost}/>}
         {mode==="rd"&&tab===2&&<Tab3 retention={retention} app={app} setApp={setApp} appObj={appObj} pH={pH} shelf={shelf} sol={sol}/>}
@@ -1188,6 +1191,18 @@ function Head({lbl,title,sub}){
 }
 
 /* ---------- 圖表 1：熱力圖 ---------- */
+const HEAT_COL=[null,"#2F4766","#4F7FB3","#9FD0FF"];
+function HeatLegend(){
+  return(
+    <span style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:6,fontSize:".64rem",color:"var(--muted)"}}>
+      <span>少</span>
+      {["少用","偶爾","常用","主力"].map((l,i)=><span key={l} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
+        <span style={{width:30,height:12,borderRadius:3,background:i?HEAT_COL[i]:"transparent",border:i?"none":"1px solid var(--border)"}}/>
+        <span style={{color:i===3?"var(--txt)":"var(--muted)",fontWeight:i===3?700:400}}>{l}</span></span>)}
+      <span>多 →</span>
+    </span>
+  );
+}
 function Heatmap({rows,onPick,pick}){
   const LW=150,CW=58,RH=26,TOP=34;
   const W=LW+CW*HEAT_COLS.length+10,H=TOP+RH*rows.length+6;
@@ -1204,7 +1219,7 @@ function Heatmap({rows,onPick,pick}){
             const v=(HEAT[r.id]||{})[c]||0;
             const dim=pick&&pick!==c;
             return <rect key={c} x={LW+CW*j+2} y={TOP+RH*i+2} width={CW-4} height={RH-4} rx={4}
-              fill={v===3?"#8DB8E0":"#6B9AC4"} fillOpacity={v===0?.04:[0,.22,.55,1][v]*(dim?.3:1)}
+              fill={v===0?"#6B9AC4":HEAT_COL[v]} fillOpacity={v===0?.04:(dim?.3:1)}
               stroke="var(--border)" strokeWidth={v===0?1:0}>
               <title>{`${r.zh} × ${spiceZh(c)}：${LV[v]}`}</title></rect>;
           })}
@@ -1214,6 +1229,9 @@ function Heatmap({rows,onPick,pick}){
 }
 
 /* ---------- 圖表 2：原料流向桑基圖 ---------- */
+// 原料→型態 的線用原料顏色；型態→產業 的線用型態顏色
+const FLOW_COL={pepper:"#C9A27E",cassia:"#E07B53",anise:"#B48AD6",chili:"#E5484D",turmeric:"#F2C14E",lemongrass:"#7CC47F",
+  whole:"#8FA6CF",powder:"#D9B26F",oil:"#4FC1C6",oleo:"#F08A5D",extract:"#A58BF0"};
 function Sankey(){
   const [hov,setHov]=useState(null);
   const W=760,H=430,NW=12,GAP=10,cols=[110,370,630];
@@ -1237,14 +1255,16 @@ function Sankey(){
     return{...l,d:`M${x0},${l.y0} C${mx},${l.y0} ${mx},${l.y1} ${x1},${l.y1}`};});
   const on=l=>!hov||l.a===hov||l.b===hov||(pos[hov]&&pos[hov].ci===0&&FLOW_LINKS.some(([a,b])=>a===hov&&b===l.a));
   const W3=["很少","一般","主要"];
+  const colOf=id=>FLOW_COL[id]||"#94A3B8";
+  const lit=l=>hov&&on(l);
   return(
     <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="辛香料從原料到型態到產業的流向">
       {links.map((l,i)=>(
-        <path key={i} d={l.d} fill="none" stroke={on(l)?"#6B9AC4":"#3A4560"} strokeOpacity={on(l)?.55:.25} strokeWidth={Math.max(1,l.h)}>
+        <path key={i} d={l.d} fill="none" stroke={colOf(l.a)} strokeOpacity={!hov?.5:lit(l)?.85:.06} strokeWidth={Math.max(1,l.h)}>
           <title>{`${pos[l.a].zh} → ${pos[l.b].zh}：${W3[l.w-1]}`}</title></path>))}
       {Object.entries(pos).map(([id,p])=>(
         <g key={id} onMouseEnter={()=>setHov(id)} onMouseLeave={()=>setHov(null)} style={{cursor:"pointer"}}>
-          <rect x={p.x} y={p.y} width={NW} height={p.h} rx={3} fill={hov===id?"#8BA3C7":"#94A3B8"}/>
+          <rect x={p.x} y={p.y} width={NW} height={p.h} rx={3} fill={colOf(id)} stroke={hov===id?"#fff":"none"} strokeWidth={2}/>
           <text x={p.ci===2?p.x+NW+6:p.x-6} y={p.y+p.h/2+4} textAnchor={p.ci===2?"start":"end"} fontSize={12} fontWeight={600} fill="var(--txt)"
             stroke="var(--card)" strokeWidth={4} paintOrder="stroke">{p.zh}</text>
         </g>))}
@@ -1321,15 +1341,12 @@ function SalesMap(){
   return(
     <div>
       <Head lbl="Map · Where Spices Go" title="應用地圖：哪種香料賣給哪些產業"
-        sub="顏色越深代表越常用。點上方香料名稱可只看那一種，滑鼠移到格子上看說明。分數為依常見用途整理的定性評估，不是市場數據；嬰幼兒營養因法規限制幾乎不用辛香料，未列入。"/>
+        sub="顏色由深藍到亮藍，越亮代表越常用（主力最亮，在圖例最右邊）。點上方香料名稱可只看那一種，滑鼠移到格子上看說明。分數為依常見用途整理的定性評估，不是市場數據；嬰幼兒營養因法規限制幾乎不用辛香料，未列入。"/>
       <div className="card" style={{padding:16,marginBottom:14}}>
         <div style={{display:"flex",gap:6,marginBottom:10,flexWrap:"wrap",alignItems:"center"}}>
           <button className={`btn${grp==="food"?" on":""}`} onClick={()=>setGrp("food")}>食品類別</button>
           <button className={`btn${grp==="ind"?" on":""}`} onClick={()=>setGrp("ind")}>其他產業</button>
-          <span style={{marginLeft:"auto",display:"flex",gap:10,fontSize:".62rem",color:"var(--muted)"}}>
-            {["偶爾","常用","主力"].map((l,i)=><span key={l} style={{display:"flex",alignItems:"center",gap:4}}>
-              <span style={{width:12,height:12,borderRadius:3,background:i===2?"#8DB8E0":"#6B9AC4",opacity:[.22,.55,1][i]}}/>{l}</span>)}
-          </span>
+          <HeatLegend/>
         </div>
         <div className="scroll-x"><Heatmap rows={rows} pick={pick} onPick={setPick}/></div>
         {pick&&<div style={{fontSize:".75rem",color:"var(--txt2)",marginTop:8}}>
@@ -1337,7 +1354,7 @@ function SalesMap(){
       </div>
       <div className="card" style={{padding:16}}>
         <div className="lbl" style={{marginBottom:4}}>原料 → 型態 → 產業</div>
-        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:8}}>同一批原料做成不同型態，就能賣到不同產業。滑鼠移到節點上會亮出相關路線，線越粗代表越主要。</div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:8}}>同一批原料做成不同型態，就能賣到不同產業。左段線條顏色＝原料，右段線條顏色＝型態。滑鼠移到節點上只亮出相關路線，線越粗代表越主要。</div>
         <div className="scroll-x"><Sankey/></div>
       </div>
     </div>
@@ -1385,25 +1402,48 @@ function FoodTab(){
 }
 
 /* ---------- 分頁：果汁與殺菌 ---------- */
-function RatioChart({ratio}){
-  const W=760,LW=170,RW=30,RH=34,TOP=26,H=TOP+RH*JUICE_RATIO.length+30,MAX=55;
+function RatioChart({ratio,onRatio}){
+  const W=760,LW=170,RW=30,RH=34,TOP=34,H=TOP+RH*JUICE_RATIO.length+30,MAX=55;
   const sx=v=>LW+v/MAX*(W-LW-RW);
+  const ref=useRef(null),drag=useRef(false);
+  const toRatio=e=>{const svg=ref.current;if(!svg)return null;
+    const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+    const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+    return Math.min(50,Math.max(3,(q.x-LW)/(W-LW-RW)*MAX));};
+  const down=e=>{if(!onRatio)return;drag.current=true;e.currentTarget.setPointerCapture&&e.currentTarget.setPointerCapture(e.pointerId);
+    const r=toRatio(e);if(r)onRatio(r);};
+  const move=e=>{if(!drag.current)return;const r=toRatio(e);if(r)onRatio(r);};
+  const up=()=>{drag.current=false;};
+  const inRow=JUICE_RATIO.filter(r=>ratio>=r.lo&&ratio<=r.hi).map(r=>r.zh);
   return(
-    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="常見果汁糖酸比範圍">
+    <svg ref={ref} width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="常見果汁糖酸比範圍，可拖曳橘線"
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+      style={{touchAction:"none",cursor:onRatio?"ew-resize":"default",userSelect:"none"}}>
       {[0,10,20,30,40,50].map(t=><g key={t}><line x1={sx(t)} y1={TOP-8} x2={sx(t)} y2={H-26} stroke="rgba(42,51,72,.6)" strokeDasharray="3,3"/>
         <text x={sx(t)} y={H-10} textAnchor="middle" fontSize={10} fill="var(--muted)">{t}</text></g>)}
-      <text x={W-RW} y={12} textAnchor="end" fontSize={10} fill="var(--muted)">糖酸比（°Brix ÷ 酸度%）</text>
-      {JUICE_RATIO.map((r,i)=>{const y=TOP+RH*i+RH/2;return <g key={r.id}>
-        <text x={LW-10} y={y+4} textAnchor="end" fontSize={12} fill="var(--txt2)">{r.zh}</text>
-        <line x1={sx(r.lo)} y1={y} x2={sx(r.hi)} y2={y} stroke="#6B9AC4" strokeWidth={8} strokeLinecap="round" strokeOpacity={.45}>
+      <text x={LW-10} y={H-10} textAnchor="end" fontSize={10} fill="var(--muted)">糖酸比（°Brix ÷ 酸度%）→</text>
+      {JUICE_RATIO.map((r,i)=>{const y=TOP+RH*i+RH/2,hit=ratio>=r.lo&&ratio<=r.hi;return <g key={r.id}>
+        <text x={LW-10} y={y+4} textAnchor="end" fontSize={12} fontWeight={hit?700:400} fill={hit?"var(--txt)":"var(--txt2)"}>{r.zh}</text>
+        <line x1={sx(r.lo)} y1={y} x2={sx(r.hi)} y2={y} stroke={hit?"#7A9E87":"#6B9AC4"} strokeWidth={8} strokeLinecap="round" strokeOpacity={hit?.85:.45}>
           <title>{`${r.zh}：常用 ${r.lo}–${r.hi}${r.ideal?`，理想約 ${r.ideal}`:""}`}</title></line>
-        {r.ideal&&<circle cx={sx(r.ideal)} cy={y} r={6} fill="#6B9AC4" stroke="#fff" strokeWidth={1.5}/>}
+        {r.ideal&&<circle cx={sx(r.ideal)} cy={y} r={6} fill={hit?"#7A9E87":"#6B9AC4"} stroke="#fff" strokeWidth={1.5}/>}
         <text x={sx(r.hi)+10} y={y+4} fontSize={10} fill="var(--muted)">{r.lo}–{r.hi}</text></g>;})}
-      {ratio>0&&ratio<=MAX&&<g><line x1={sx(ratio)} y1={TOP-8} x2={sx(ratio)} y2={H-26} stroke="#D97706" strokeWidth={2}/>
-        <text x={sx(ratio)+4} y={TOP-12} fontSize={11} fontWeight={700} fill="#D97706">你的配方 {ratio.toFixed(1)}</text></g>}
+      {ratio>0&&ratio<=MAX&&<g pointerEvents="none"><line x1={sx(ratio)} y1={TOP-8} x2={sx(ratio)} y2={H-26} stroke="#D97706" strokeWidth={3}/>
+        <rect x={sx(ratio)-9} y={TOP-22} width={18} height={14} rx={4} fill="#D97706"/>
+        <text x={sx(ratio)} y={TOP-12} textAnchor="middle" fontSize={10} fontWeight={800} fill="#fff">⇔</text>
+        <text x={sx(ratio)+(ratio>38?-14:14)} y={TOP-12} textAnchor={ratio>38?"end":"start"} fontSize={11} fontWeight={700} fill="#D97706"
+          stroke="var(--card)" strokeWidth={3} paintOrder="stroke">你的配方 {ratio.toFixed(1)}{inRow.length?`（落在 ${inRow.length} 種果汁範圍）`:"（不在常用範圍）"}</text></g>}
     </svg>
   );
 }
+
+const RATIO_HOW=[
+  ["1. 量兩個數字","用糖度計量 °Brix，用滴定量可滴定酸度（以檸檬酸計 %）。兩者相除就是糖酸比。"],
+  ["2. 對照品類範圍","拖曳上圖橘線或輸入數字，看落在哪種果汁的常用區間。偏左＝偏酸，偏右＝偏甜。"],
+  ["3. 決定香精方向","偏酸：選圓潤甜感、香草或熟果調；偏甜：加強柑橘前調、酯類清新感，避免甜膩。"],
+  ["4. 減糖時先算比值","糖降 30% 而酸不變，比值也降 30%，酸感跳出來。要同步降酸，或加甜感修飾香料把感受拉回。"],
+  ["5. 業務怎麼用","客戶給 Brix 與酸度，先算比值再推薦香型與用量；同一支香精在比值 10 和 18 的飲料裡，聞起來會不一樣。"],
+];
 
 function RetentionMatrix(){
   const W=760,LW=200,CW=130,RH=34,TOP=40,H=TOP+RH*AROMA_GROUPS.length+8;
@@ -1474,8 +1514,8 @@ function JuiceTab(){
       <div className="grid-side" style={{marginBottom:14}}>
         <div className="card" style={{padding:16}}>
           <div className="lbl" style={{marginBottom:4}}>常見果汁糖酸比</div>
-          <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:6}}>橫條為常用範圍，圓點為理想值；橘線是你在右邊輸入的配方。</div>
-          <div className="scroll-x"><RatioChart ratio={ratio}/></div>
+          <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:6}}>橫條為常用範圍，圓點為理想值。<b style={{color:"#D97706"}}>橘線可以直接左右拖曳</b>（固定酸度、改變糖度），右邊的數字會同步；落在範圍內的果汁會變綠。</div>
+          <div className="scroll-x"><RatioChart ratio={ratio} onRatio={r=>setBrix(Math.round(r*acid*10)/10)}/></div>
           <div style={{fontSize:".62rem",color:"var(--muted)",marginTop:4}}>
             來源：<a href={JUICE_SRC.FAO} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>FAO 果蔬加工手冊</a>（果汁飲料常用糖酸比）；
             柳橙汁消費者偏好約 15、美國 A 級 12.5–20.5，見 <a href={JUICE_SRC.TP} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>Tetra Pak Orange Book</a>。品種與成熟度差異大。</div>
@@ -1489,6 +1529,15 @@ function JuiceTab(){
           {brix<7&&<div style={{fontSize:".7rem",color:"#FCD34D",marginTop:4}}>糖度低於約 7°Brix 容易被認為「水水的」。</div>}
           {acid>1.2&&<div style={{fontSize:".7rem",color:"#FCD34D",marginTop:4}}>酸度高於約 1.2% 會明顯偏酸。</div>}
         </div>
+      </div>
+      <div className="card" style={{padding:16,marginBottom:14}}>
+        <div className="lbl" style={{marginBottom:6}}>糖酸比怎麼用？</div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:8}}>糖酸比決定「酸甜平衡」，也會改變香精被感受到的強度與方向。實務上用在三件事：判斷配方偏酸或偏甜、挑香精方向、減糖時預先修正。</div>
+        <div className="grid-cards">{RATIO_HOW.map(([t,d])=><div key={t} style={{background:"var(--bg)",borderRadius:8,padding:11}}>
+          <div style={{fontWeight:700,fontSize:".8rem",marginBottom:4,color:"#D97706"}}>{t}</div>
+          <div style={{fontSize:".72rem",color:"var(--txt2)",lineHeight:1.7}}>{d}</div></div>)}</div>
+        <div style={{fontSize:".72rem",color:"var(--txt2)",marginTop:8,background:"var(--bg)",borderRadius:8,padding:10,lineHeight:1.8}}>
+          <b>例子：</b>柳橙汁飲料 11°Brix、酸度 0.8% → 比值 13.8，落在柳橙常用範圍（10–14）。若減糖到 7.7°Brix 而酸不變 → 比值 9.6，偏酸；可把酸度降到約 0.6%（比值回到 12.8），或保留酸度但改用帶甜感的柳橙香精補強。</div>
       </div>
       <div className="card" style={{padding:16,marginBottom:14}}>
         <div className="lbl" style={{marginBottom:6}}>果汁應用注意事項</div>
@@ -1752,6 +1801,153 @@ function ToolsTab(){
         <DecisionTree/>
       </div>
       <BriefForm/>
+    </div>
+  );
+}
+
+/* ---------- 分頁：Symrise 與競爭對手 ---------- */
+function SrcLinks({keys}){
+  return <span>{keys.map(k=><a key={k} href={SY_SRC[k]} target="_blank" rel="noopener" style={{color:"#8BA3C7",fontSize:".62rem",marginLeft:4}}>[來源]</a>)}</span>;
+}
+function SyTimeline({pick,setPick}){
+  const W=760,H=150,ML=34,MR=34,y0=66;
+  const span=[1870,2028];
+  const sx=yr=>{ // 前段壓縮：1870–2000 占 30%，2000–2028 占 70%
+    const f=yr<2000?(yr-span[0])/(2000-span[0])*.3:.3+(yr-2000)/(span[1]-2000)*.7;
+    return ML+f*(W-ML-MR);};
+  return(
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Symrise 歷史與併購時間軸">
+      <line x1={ML} y1={y0} x2={W-MR} y2={y0} stroke="var(--border)" strokeWidth={3}/>
+      <line x1={sx(2000)} y1={y0-6} x2={sx(2000)} y2={y0+6} stroke="var(--muted)"/>
+      <text x={W-MR} y={H-4} textAnchor="end" fontSize={9} fill="var(--muted)">2000 年以前的年份壓縮顯示</text>
+      {SY_TIMELINE.map((e,i)=>{const x=sx(e.y),up=i%2===0,act=pick===i,bad=e.y>=2025;
+        return <g key={e.y} onClick={()=>setPick(act?null:i)} style={{cursor:"pointer"}}>
+          <line x1={x} y1={y0} x2={x} y2={up?y0-22:y0+22} stroke={bad?"#DC2626":"#D97706"} strokeOpacity={.6}/>
+          <circle cx={x} cy={y0} r={act?8:6} fill={bad?"#DC2626":"#D97706"} stroke="#fff" strokeWidth={1.5}/>
+          <text x={x} y={up?y0-28:y0+36} textAnchor="middle" fontSize={11} fontWeight={700} fill="var(--txt)">{e.y}</text>
+          <text x={x} y={up?y0-42:y0+50} textAnchor="middle" fontSize={9} fill="var(--txt2)" stroke="var(--card)" strokeWidth={3} paintOrder="stroke">
+            {e.s}</text>
+          <title>{`${e.y} ${e.t}${e.d?"："+e.d:""}`}</title></g>;})}
+    </svg>
+  );
+}
+function CompBar(){
+  const W=760,LW=190,RW=120,RH=40,TOP=10,H=TOP+RH*COMPETITORS.length+26,MAX=4.5;
+  const sx=v=>LW+v/MAX*(W-LW-RW);
+  return(
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="四大香精公司風味相關部門營收比較">
+      {[0,1,2,3,4].map(t=><g key={t}><line x1={sx(t)} y1={TOP} x2={sx(t)} y2={H-22} stroke="rgba(42,51,72,.6)" strokeDasharray="3,3"/>
+        <text x={sx(t)} y={H-6} textAnchor="middle" fontSize={10} fill="var(--muted)">€{t}bn</text></g>)}
+      {COMPETITORS.map((c,i)=>{const y=TOP+RH*i;return <g key={c.id}>
+        <text x={LW-10} y={y+RH/2+4} textAnchor="end" fontSize={12} fontWeight={c.id==="sym"?800:500} fill={c.id==="sym"?"#D97706":"var(--txt2)"}>{c.zh}</text>
+        <rect x={LW} y={y+8} width={sx(c.eurBn)-LW} height={RH-16} rx={4} fill={c.col} fillOpacity={c.id==="sym"?.95:.6}>
+          <title>{`${c.zh}：${c.seg}`}</title></rect>
+        <text x={sx(c.eurBn)+8} y={y+RH/2+4} fontSize={11} fontWeight={700} fill="var(--txt)">約 €{c.eurBn} bn</text></g>;})}
+    </svg>
+  );
+}
+function SymriseTab(){
+  const [pick,setPick]=useState(null);
+  const ev=SY_TIMELINE[pick];
+  return(
+    <div>
+      <Head lbl="Competitor · Symrise" title="Symrise 與主要競爭對手"
+        sub="Symrise（德國德之馨）是全球前四大香精香料公司。以下整理它的主力香型、原料與工廠、過去併購、未來目標、優勢與劣勢，並和 Givaudan、IFF、dsm-firmenich 比較。數字取自 2025 年報與新聞稿（2026 年發布），每項附來源。"/>
+      <div className="grid-auto" style={{marginBottom:14}}>
+        {SY_KPI.map(k=><div key={k.l} className="card" style={{padding:13}}>
+          <div style={{fontSize:"1.5rem",fontWeight:900,color:"#D97706"}}>{k.v}</div>
+          <div style={{fontSize:".76rem",fontWeight:700}}>{k.l}<SrcLinks keys={[k.src]}/></div>
+          <div style={{fontSize:".66rem",color:"var(--muted)",marginTop:3,lineHeight:1.6}}>{k.s}</div></div>)}
+      </div>
+
+      <div className="card" style={{padding:16,marginBottom:14}}>
+        <div className="lbl" style={{marginBottom:4}}>主力香型與技術平台（食品飲料）<SrcLinks keys={["recipe"]}/></div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:8}}>官網列出的品牌平台。蜂蜜香精只在經銷商頁面找到一支，官網沒有把蜂蜜列為主力，所以標為「證據弱」。</div>
+        <div className="grid-cards">{SY_PLATFORMS.map(p=><div key={p.zh} style={{background:"var(--bg)",borderRadius:8,padding:11,border:p.ev==="weak"?"1px dashed #FCD34D":"none"}}>
+          <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}>
+            <span style={{fontWeight:700,fontSize:".8rem"}}>{p.zh}</span>
+            <span className="chip" style={{marginLeft:"auto"}}>{p.tag}</span></div>
+          <div style={{fontSize:".7rem",color:"var(--txt2)",lineHeight:1.7}}><b>用在：</b>{p.use}</div>
+          <div style={{fontSize:".7rem",color:"#C4A882",lineHeight:1.7}}>{p.pt}</div>
+          {p.ev==="weak"&&<div style={{fontSize:".64rem",color:"#FCD34D",marginTop:3}}>⚠ 證據弱：僅經銷商 TH Geyer 頁面<SrcLinks keys={["honey"]}/></div>}
+        </div>)}</div>
+      </div>
+
+      <div className="grid-2" style={{marginBottom:14}}>
+        <div className="card" style={{padding:16}}>
+          <div className="lbl" style={{marginBottom:6}}>原料與加工廠<SrcLinks keys={["recipe","invest"]}/></div>
+          {SY_RAW.map(r=><div key={r.zh} style={{marginBottom:8}}>
+            <div style={{fontSize:".78rem",fontWeight:700}}>{r.zh} <span className="chip">{r.o}</span></div>
+            <div style={{fontSize:".7rem",color:"var(--txt2)",lineHeight:1.7}}>{r.d}</div></div>)}
+          <div style={{fontSize:".7rem",color:"var(--txt2)",lineHeight:1.7,borderTop:"1px solid var(--border)",paddingTop:8}}>
+            <b>工廠規模：</b>超過 100 個生產據點、分布 40 多國，總部在德國霍爾茨明登。兩大部門：風味、營養與健康（TN&H）以及香氛與護理（S&C）。</div>
+        </div>
+        <div className="card" style={{padding:16}}>
+          <div className="lbl" style={{marginBottom:6}}>未來路線<SrcLinks keys={["fy25","invest"]}/></div>
+          {SY_FUTURE.map(([t,d])=><div key={t} style={{marginBottom:8}}>
+            <div style={{fontSize:".78rem",fontWeight:700,color:"#8BA3C7"}}>{t}</div>
+            <div style={{fontSize:".7rem",color:"var(--txt2)",lineHeight:1.7}}>{d}</div></div>)}
+        </div>
+      </div>
+
+      <div className="card" style={{padding:16,marginBottom:14}}>
+        <div className="lbl" style={{marginBottom:4}}>歷史與併購<SrcLinks keys={["history","mutares"]}/></div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:4}}>點圓點看細節。紅點是近年的減損與出售。</div>
+        <div className="scroll-x"><SyTimeline pick={pick} setPick={setPick}/></div>
+        <div style={{fontSize:".75rem",minHeight:22,color:ev?"var(--txt)":"var(--muted)"}}>
+          {ev?<span><b style={{color:"#D97706"}}>{ev.y} {ev.t}</b>{ev.d?`：${ev.d}`:""}</span>:"← 點選任一年份"}</div>
+      </div>
+
+      <div className="grid-2" style={{marginBottom:14}}>
+        <div className="card" style={{padding:16}}>
+          <div className="lbl" style={{marginBottom:6,color:"#7A9E87"}}>優勢</div>
+          {SY_SW.s.map(([t,d,src])=><div key={t} style={{marginBottom:8}}>
+            <div style={{fontSize:".78rem",fontWeight:700}}>✓ {t}<SrcLinks keys={src}/></div>
+            <div style={{fontSize:".7rem",color:"var(--txt2)",lineHeight:1.7}}>{d}</div></div>)}
+        </div>
+        <div className="card" style={{padding:16}}>
+          <div className="lbl" style={{marginBottom:6,color:"#DC2626"}}>劣勢與風險</div>
+          {SY_SW.w.map(([t,d,src])=><div key={t} style={{marginBottom:8}}>
+            <div style={{fontSize:".78rem",fontWeight:700}}>✗ {t}<SrcLinks keys={src}/></div>
+            <div style={{fontSize:".7rem",color:"var(--txt2)",lineHeight:1.7}}>{d}</div></div>)}
+        </div>
+      </div>
+
+      <div className="card" style={{padding:16,marginBottom:14}}>
+        <div className="lbl" style={{marginBottom:4}}>四大廠比較：風味相關部門營收（2025）</div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:6}}>各公司部門範圍不同：Symrise 含寵物食品、dsm-firmenich 含質地與營養原料、IFF 只算 Taste。瑞郎與美元以 2025 年約略匯率換算成歐元，只看量級。</div>
+        <div className="scroll-x"><CompBar/></div>
+        <div className="scroll-x" style={{marginTop:10}}>
+          <table style={{width:"100%",borderCollapse:"collapse",fontSize:".7rem",minWidth:640}}>
+            <thead><tr style={{color:"var(--muted)",textAlign:"left"}}>{["公司","總部","2025 總營收","風味部門","優勢","劣勢／變動"].map(h=><th key={h} style={{padding:"6px 8px",borderBottom:"1px solid var(--border)"}}>{h}</th>)}</tr></thead>
+            <tbody>{COMPETITORS.map(c=><tr key={c.id} style={{verticalAlign:"top",background:c.id==="sym"?"rgba(217,119,6,.08)":"transparent"}}>
+              <td style={{padding:"6px 8px",fontWeight:700,color:c.col}}>{c.zh}<SrcLinks keys={[c.src]}/></td>
+              <td style={{padding:"6px 8px"}}>{c.hq}</td>
+              <td style={{padding:"6px 8px"}}>{c.tot}{c.margin!=="—"?<div style={{color:"var(--muted)"}}>{c.margin}</div>:null}</td>
+              <td style={{padding:"6px 8px"}}>{c.seg}</td>
+              <td style={{padding:"6px 8px",color:"var(--txt2)"}}>{c.s}</td>
+              <td style={{padding:"6px 8px",color:"var(--txt2)"}}>{c.w}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className="card" style={{padding:16,marginBottom:14}}>
+        <div className="lbl" style={{marginBottom:6}}>對我們（越南香料公司）的意義</div>
+        <div className="grid-cards">{SY_VN.map(([t,d])=><div key={t} style={{background:"var(--bg)",borderRadius:8,padding:11}}>
+          <div style={{fontWeight:700,fontSize:".8rem",marginBottom:4}}>{t}</div>
+          <div style={{fontSize:".72rem",color:"var(--txt2)",lineHeight:1.7}}>{d}</div></div>)}</div>
+        <div className="note" style={{marginTop:10}}>這一欄是依公開資料推論的業務觀點，不是 Symrise 的說法。</div>
+      </div>
+
+      <div className="card" style={{padding:16}}>
+        <div className="lbl" style={{marginBottom:6}}>資料來源（年報即最接近「企業白皮書」的公開文件）</div>
+        <ul style={{fontSize:".7rem",color:"var(--txt2)",lineHeight:1.9,paddingLeft:18,margin:0}}>
+          {[["ar25","Symrise 2025 年報（管理報告，英文 PDF）"],["fy25","Symrise 2025 全年業績新聞稿"],["invest","Symrise 投資人簡介（策略、市占、2028 目標）"],
+            ["history","Symrise 公司歷史"],["recipe","Symrise 食品飲料香型平台"],["mutares","出售萜烯業務新聞稿（2026-09-01）"],
+            ["giv","Givaudan 2025 財務摘要"],["iff","IFF 2025 全年業績"],["dsm","dsm-firmenich 2025 全年業績"],["honey","TH Geyer：Symrise 蜂蜜香精 SY655556"]]
+            .map(([k,t])=><li key={k}><a href={SY_SRC[k]} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>{t}</a></li>)}
+        </ul>
+      </div>
     </div>
   );
 }
