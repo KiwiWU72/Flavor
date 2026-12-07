@@ -8,7 +8,9 @@
 <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone@7.23.5/babel.min.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/3dmol@2.4.2/build/3Dmol-min.js"></script>
 <script src="spice-data.js"></script>
+<script src="mol3d.js"></script>
 <style>
 :root{--bg:#0F1117;--panel:#161B27;--card:#1E2535;--card2:#232B3E;--border:#2A3348;
   --txt:#E2E8F0;--txt2:#94A3B8;--muted:#64748B;--slate:#6B7FA3;}
@@ -669,6 +671,8 @@ function Tab1() {
     bz:c.conc*8+20,
   }));
   const groups=[...new Set(data.map(d=>d.grp))];
+  const [view,setView]=useState("3d");
+  const [mol,setMol]=useState("furaneol");
   return(
     <div>
       <div style={{marginBottom:13}}>
@@ -684,13 +688,25 @@ function Tab1() {
             <span style={{fontSize:".63rem",color:"var(--muted)"}}>{GL[g]}</span>
           </div>)}
         </div>
-        <BubbleChart data={data}/>
+        <div style={{display:"flex",gap:6,marginBottom:8,flexWrap:"wrap",alignItems:"center"}}>
+          <button className={`btn${view==="3d"?" on":""}`} onClick={()=>setView("3d")}>3D 性質空間</button>
+          <button className={`btn${view==="2d"?" on":""}`} onClick={()=>setView("2d")}>2D 氣泡圖</button>
+          <span style={{fontSize:".66rem",color:"var(--muted)"}}>{view==="3d"?"拖曳旋轉；點任一顆球，右側顯示它的 3D 分子結構":"Hover 查看分子資訊"}</span>
+        </div>
+        <div className="grid-side">
+          <div>{view==="3d"?<Scatter3D pick={mol} onPick={setMol}/>:<BubbleChart data={data}/>}</div>
+          <div className="card" style={{padding:12,background:"var(--panel)"}}>
+            <div className="lbl" style={{marginBottom:6}}>3D 分子結構</div>
+            <Mol3D id={mol} height={300}/>
+          </div>
+        </div>
       </div>
       <div style={{marginTop:15}}>
-        <div className="lbl" style={{marginBottom:8}}>完整資料庫 · {FLAVOR_DB.length} 種</div>
+        <div className="lbl" style={{marginBottom:8}}>完整資料庫 · {FLAVOR_DB.length} 種 · 點卡片看 3D 結構</div>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(270px,1fr))",gap:8}}>
           {FLAVOR_DB.map(c=>(
-            <div key={c.id} className="card" style={{padding:10,display:"flex",gap:8}}>
+            <div key={c.id} className="card" onClick={()=>{setMol(c.id);window.scrollTo({top:0,behavior:"smooth"});}} title="點擊查看 3D 結構"
+              style={{padding:10,display:"flex",gap:8,cursor:"pointer",borderColor:mol===c.id?"#8BA3C7":undefined}}>
               <div style={{width:7,minWidth:7,height:7,borderRadius:"50%",background:GC[c.grp],marginTop:5}}/>
               <div style={{flex:1}}>
                 <div style={{display:"flex",justifyContent:"space-between",marginBottom:2}}>
@@ -1039,6 +1055,117 @@ function Tab5() {
   );
 }
 
+/* ========== 3D 分子檢視器 ========== */
+const ELEM_COL=[["C","#909090","碳"],["O","#FF0D0D","氧"],["N","#3050F8","氮"],["H","#FFFFFF","氫"]];
+function Mol3D({id,height=320}){
+  const ref=React.useRef(null);
+  const vRef=React.useRef(null);
+  const [style,setStyle]=useState("ball");
+  const [spin,setSpin]=useState(true);
+  const [showH,setShowH]=useState(true);
+  const m=MOL3D[id];
+  React.useEffect(()=>{
+    if(!ref.current||!m||!window.$3Dmol) return;
+    ref.current.innerHTML="";
+    const v=$3Dmol.createViewer(ref.current,{backgroundColor:"#161B27",antialias:true});
+    v.addModel(m.mol,"sdf");
+    vRef.current=v;
+    return()=>{try{v.clear();}catch(e){}};
+  },[id]);
+  React.useEffect(()=>{
+    const v=vRef.current; if(!v) return;
+    const sel=showH?{}:{elem:"H",invert:true};
+    v.setStyle({},{});
+    const st=style==="ball"?{stick:{radius:.14,colorscheme:"Jmol"},sphere:{scale:.28,colorscheme:"Jmol"}}
+      :style==="stick"?{stick:{radius:.2,colorscheme:"Jmol"}}
+      :{sphere:{scale:1,colorscheme:"Jmol"}};
+    v.setStyle(sel,st);
+    v.zoomTo(); v.render();
+    v.spin(spin?"y":false);
+  },[id,style,spin,showH]);
+  if(!m) return <div style={{color:"var(--muted)",fontSize:".75rem"}}>此分子尚無 3D 結構資料</div>;
+  if(!window.$3Dmol) return <div className="note">3D 檢視元件載入失敗，請確認網路連線後重新整理。</div>;
+  return(
+    <div>
+      <div style={{display:"flex",alignItems:"baseline",gap:8,flexWrap:"wrap",marginBottom:6}}>
+        <span style={{fontWeight:800,fontSize:".95rem"}}>{m.zh}</span>
+        <span style={{fontSize:".72rem",color:"var(--txt2)"}}>{m.en} · {m.formula.replace(/(\d+)/g,"₍$1₎").replace(/₍(\d+)₎/g,(_,d)=>[...d].map(c=>"₀₁₂₃₄₅₆₇₈₉"[c]).join(""))}</span>
+      </div>
+      <div ref={ref} style={{position:"relative",width:"100%",height,borderRadius:8,overflow:"hidden",border:"1px solid var(--border)",touchAction:"none"}}/>
+      <div style={{display:"flex",gap:5,flexWrap:"wrap",marginTop:7,alignItems:"center"}}>
+        {[["ball","球棍"],["stick","棒狀"],["sphere","空間填充"]].map(([k,l])=>
+          <button key={k} className={`btn${style===k?" on":""}`} onClick={()=>setStyle(k)}>{l}</button>)}
+        <button className={`btn${spin?" on":""}`} onClick={()=>setSpin(s=>!s)}>{spin?"自動旋轉中":"自動旋轉"}</button>
+        <button className={`btn${showH?" on":""}`} onClick={()=>setShowH(s=>!s)}>{showH?"顯示氫原子":"隱藏氫原子"}</button>
+        <span style={{marginLeft:"auto",display:"flex",gap:8,fontSize:".62rem",color:"var(--muted)"}}>
+          {ELEM_COL.map(([e,c,z])=><span key={e} style={{display:"flex",alignItems:"center",gap:3}}>
+            <span style={{width:9,height:9,borderRadius:"50%",background:c,border:"1px solid #555"}}/>{z}</span>)}
+        </span>
+      </div>
+      <div style={{fontSize:".6rem",color:"var(--muted)",marginTop:5}}>滑鼠拖曳旋轉、滾輪縮放（手機用手指拖曳與雙指縮放）。座標由 SMILES 以 RDKit 力場計算，為單一低能量構形示意。</div>
+    </div>
+  );
+}
+
+/* ========== 3D 物質光譜（蒸氣壓 × 閾值 × Log P） ========== */
+function Scatter3D({onPick,pick}){
+  const [ang,setAng]=useState({yaw:-.7,pitch:.45});
+  const [tip,setTip]=useState(null);
+  const drag=React.useRef(null);
+  const W=720,H=480,CX=W/2,CY=H/2+20,S=128;
+  const ax=[
+    {k:"vp",zh:"蒸氣壓 log(Pa)",f:d=>Math.log10(d.vp+.01),lo:-.4,hi:3.9},
+    {k:"otv",zh:"OTV log(µg/kg)",f:d=>Math.log10(d.otv+.001),lo:-2.5,hi:3.4},
+    {k:"logP",zh:"Log P",f:d=>d.logP,lo:-1.6,hi:3.8},
+  ];
+  const n=(a,v)=>((v-a.lo)/(a.hi-a.lo))*2-1;
+  const proj=([x,y,z])=>{
+    const cy=Math.cos(ang.yaw),sy=Math.sin(ang.yaw),cp=Math.cos(ang.pitch),sp=Math.sin(ang.pitch);
+    const x1=x*cy-z*sy,z1=x*sy+z*cy;
+    const y1=y*cp-z1*sp,z2=y*sp+z1*cp;
+    const k=1/(1+z2*.18);
+    return [CX+x1*S*k,CY-y1*S*k,z2];
+  };
+  // 資料點：x=蒸氣壓、y=Log P、z=OTV
+  const pts=FLAVOR_DB.map(d=>{const p=[n(ax[0],ax[0].f(d)),n(ax[2],ax[2].f(d)),n(ax[1],ax[1].f(d))];return{d,p,s:proj(p),fl:proj([p[0],-1,p[2]])};})
+    .sort((a,b)=>b.s[2]-a.s[2]);
+  const C=[-1,1],edges=[];
+  C.forEach(a=>C.forEach(b=>{edges.push([[-1,a,b],[1,a,b]]);edges.push([[a,-1,b],[a,1,b]]);edges.push([[a,b,-1],[a,b,1]]);}));
+  const down=e=>{const t=e.touches?e.touches[0]:e;drag.current={x:t.clientX,y:t.clientY,...ang};};
+  const move=e=>{if(!drag.current)return;const t=e.touches?e.touches[0]:e;
+    setAng({yaw:drag.current.yaw+(t.clientX-drag.current.x)*.01,pitch:Math.max(-1.4,Math.min(1.4,drag.current.pitch+(t.clientY-drag.current.y)*.01))});};
+  const up=()=>{drag.current=null;};
+  const lab=(p,t,col)=>{const q=proj(p);return <text x={q[0]} y={q[1]} textAnchor="middle" fontSize={11} fill={col||"var(--txt2)"} fontWeight={600}>{t}</text>;};
+  return(
+    <div style={{position:"relative",userSelect:"none"}}>
+      <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{cursor:drag.current?"grabbing":"grab",touchAction:"none"}}
+        onMouseDown={down} onMouseMove={move} onMouseUp={up} onMouseLeave={up}
+        onTouchStart={down} onTouchMove={move} onTouchEnd={up} role="img" aria-label="香料分子 3D 性質空間">
+        {edges.map((e,i)=>{const a=proj(e[0]),b=proj(e[1]);return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="rgba(107,127,163,.35)" strokeWidth={1}/>;})}
+        {lab([0,-1.12,-1.25],"→ "+ax[0].zh+"（越易揮發）","#8BA3C7")}
+        {lab([-1.1,1.15,-1],"↑ "+ax[2].zh+"（越上越親油）","#C4A882")}
+        {lab([1.25,-1.12,0],"↗ "+ax[1].zh+"（越大越不易聞到）","#7A9E87")}
+        {pts.map(({d,s,fl})=><line key={"f"+d.id} x1={s[0]} y1={s[1]} x2={fl[0]} y2={fl[1]} stroke={d.col} strokeOpacity={.3} strokeDasharray="2,3"/>)}
+        {pts.map(({d,s})=>{const r=Math.min(Math.sqrt(d.conc)*1.6+5,18)/(1+s[2]*.18),on=pick===d.id;
+          return <g key={d.id} style={{cursor:"pointer"}} onClick={()=>onPick&&onPick(d.id)}
+            onMouseEnter={()=>setTip(d)} onMouseLeave={()=>setTip(null)}>
+            <circle cx={s[0]} cy={s[1]} r={r} fill={d.col} fillOpacity={.85} stroke={on?"#fff":d.col} strokeWidth={on?2.5:1}/>
+            <text x={s[0]+r+3} y={s[1]+4} fontSize={on?12:9.5} fontWeight={on?700:400} fill={on?"#fff":"var(--txt2)"} stroke="var(--card)" strokeWidth={3} paintOrder="stroke">{d.zh}</text>
+          </g>;})}
+      </svg>
+      {tip&&<div style={{position:"absolute",top:8,right:8,background:"#1A2236",border:"1px solid var(--border)",borderRadius:8,padding:"8px 11px",fontSize:".7rem",pointerEvents:"none"}}>
+        <div style={{fontWeight:700}}>{tip.zh}</div>
+        <div style={{color:"var(--txt2)"}}>VP {tip.vp} Pa · OTV {tip.otv} µg/kg · LogP {tip.logP}</div>
+        <div style={{color:"#8BA3C7"}}>{tip.profile}</div></div>}
+      <div style={{display:"flex",gap:6,justifyContent:"center",marginTop:4}}>
+        <button className="btn" onClick={()=>setAng({yaw:-.7,pitch:.45})}>重設視角</button>
+        <button className="btn" onClick={()=>setAng({yaw:0,pitch:0})}>正面（VP × Log P）</button>
+        <button className="btn" onClick={()=>setAng({yaw:0,pitch:1.4})}>俯視（VP × OTV）</button>
+      </div>
+    </div>
+  );
+}
+
 /* ========== 入門／業務模式：共用元件 ========== */
 const spiceZh=id=>(SPICE_DB.find(s=>s.id===id)||{}).zh||id;
 const spiceShort=id=>spiceZh(id).replace(/（.*）/,"");
@@ -1314,6 +1441,9 @@ function SpiceTab(){
   const sp=SPICE_DB.find(s=>s.id===sel);
   const rk=RISK[sel];
   const radar=RISK_DIMS.map(d=>({dim:d.zh,value:Math.round(rk[d.id]/3*100)}));
+  const mols=SPICE_MOLS[sel]||[];
+  const [mol,setMol]=useState(mols[0]);
+  const cur=mols.includes(mol)?mol:mols[0];
   return(
     <div>
       <Head lbl="Spice Atlas" title="辛香料圖鑑：規格、風險與產地"
@@ -1348,6 +1478,13 @@ function SpiceTab(){
           <div style={{fontSize:".72rem",color:"var(--txt2)",lineHeight:1.7}}>{rk.note}</div>
           <div style={{fontSize:".6rem",color:"var(--muted)",marginTop:4}}>定性評估，依常見退貨與檢驗重點整理；出口前以目標市場法規與客戶要求為準。</div>
         </div>
+      </div>
+      <div className="card" style={{padding:16,marginBottom:14}}>
+        <div className="lbl" style={{marginBottom:6}}>{sp.zh}的關鍵分子 · 3D 結構</div>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
+          {mols.map(m=><button key={m} className={`btn${cur===m?" on":""}`} onClick={()=>setMol(m)}>{MOL3D[m].zh}</button>)}
+        </div>
+        <Mol3D id={cur} height={340}/>
       </div>
       <div className="card" style={{padding:16}}>
         <div className="lbl" style={{marginBottom:6}}>越南採收月曆（點品項名稱看來源）</div>
