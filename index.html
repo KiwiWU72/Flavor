@@ -490,6 +490,7 @@ function App() {
   const SALES_TABS=[
     {k:"map",  t:"應用地圖"},
     {k:"food", t:"食品應用"},
+    {k:"juice",t:"果汁與殺菌"},
     {k:"ind",  t:"跨產業機會"},
     {k:"spice",t:"辛香料圖鑑"},
     {k:"tools",t:"業務工具"},
@@ -634,6 +635,7 @@ function App() {
       <main style={{maxWidth:1440,margin:"0 auto",padding:"18px",paddingBottom:mode==="rd"&&alerts.length>0?76:18}}>
         {mode==="sales"&&tabKey==="map"&&<SalesMap/>}
         {mode==="sales"&&tabKey==="food"&&<FoodTab/>}
+        {mode==="sales"&&tabKey==="juice"&&<JuiceTab/>}
         {mode==="sales"&&tabKey==="ind"&&<IndustryTab/>}
         {mode==="sales"&&tabKey==="spice"&&<SpiceTab/>}
         {mode==="sales"&&tabKey==="tools"&&<ToolsTab/>}
@@ -1377,6 +1379,150 @@ function FoodTab(){
           <div style={{fontSize:".75rem",marginTop:6,minHeight:22,color:pr?"var(--txt)":"var(--muted)"}}>
             {pr?<span><b style={{color:pr.col}}>{pr.zh}</b>（{pr.tLo}–{pr.tHi}°C）建議：{pr.form}</span>:"← 點選任一製程"}</div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- 分頁：果汁與殺菌 ---------- */
+function RatioChart({ratio}){
+  const W=760,LW=170,RW=30,RH=34,TOP=26,H=TOP+RH*JUICE_RATIO.length+30,MAX=55;
+  const sx=v=>LW+v/MAX*(W-LW-RW);
+  return(
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="常見果汁糖酸比範圍">
+      {[0,10,20,30,40,50].map(t=><g key={t}><line x1={sx(t)} y1={TOP-8} x2={sx(t)} y2={H-26} stroke="rgba(42,51,72,.6)" strokeDasharray="3,3"/>
+        <text x={sx(t)} y={H-10} textAnchor="middle" fontSize={10} fill="var(--muted)">{t}</text></g>)}
+      <text x={W-RW} y={12} textAnchor="end" fontSize={10} fill="var(--muted)">糖酸比（°Brix ÷ 酸度%）</text>
+      {JUICE_RATIO.map((r,i)=>{const y=TOP+RH*i+RH/2;return <g key={r.id}>
+        <text x={LW-10} y={y+4} textAnchor="end" fontSize={12} fill="var(--txt2)">{r.zh}</text>
+        <line x1={sx(r.lo)} y1={y} x2={sx(r.hi)} y2={y} stroke="#6B9AC4" strokeWidth={8} strokeLinecap="round" strokeOpacity={.45}>
+          <title>{`${r.zh}：常用 ${r.lo}–${r.hi}${r.ideal?`，理想約 ${r.ideal}`:""}`}</title></line>
+        {r.ideal&&<circle cx={sx(r.ideal)} cy={y} r={6} fill="#6B9AC4" stroke="#fff" strokeWidth={1.5}/>}
+        <text x={sx(r.hi)+10} y={y+4} fontSize={10} fill="var(--muted)">{r.lo}–{r.hi}</text></g>;})}
+      {ratio>0&&ratio<=MAX&&<g><line x1={sx(ratio)} y1={TOP-8} x2={sx(ratio)} y2={H-26} stroke="#D97706" strokeWidth={2}/>
+        <text x={sx(ratio)+4} y={TOP-12} fontSize={11} fontWeight={700} fill="#D97706">你的配方 {ratio.toFixed(1)}</text></g>}
+    </svg>
+  );
+}
+
+function RetentionMatrix(){
+  const W=760,LW=200,CW=130,RH=34,TOP=40,H=TOP+RH*AROMA_GROUPS.length+8;
+  const col=v=>v>=85?"#7A9E87":v>=65?"#A89B7A":v>=40?"#D97706":"#DC2626";
+  return(
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="不同殺菌條件後各類香氣保留率">
+      {STERIL.map((p,j)=><g key={p.id}>
+        <text x={LW+CW*j+CW/2} y={16} textAnchor="middle" fontSize={12} fontWeight={700} fill="var(--txt)">{p.zh}</text>
+        <text x={LW+CW*j+CW/2} y={31} textAnchor="middle" fontSize={9} fill="var(--muted)">{p.cond}</text></g>)}
+      {AROMA_GROUPS.map((g,i)=>{const y=TOP+RH*i;return <g key={g.id}>
+        <text x={LW-10} y={y+RH/2+4} textAnchor="end" fontSize={12} fill="var(--txt2)">{g.zh}</text>
+        {STERIL.map((p,j)=>{const v=g.ret[p.id];return <g key={p.id}>
+          <rect x={LW+CW*j+3} y={y+3} width={CW-6} height={RH-6} rx={5} fill={col(v)} fillOpacity={.75}>
+            <title>{`${g.zh} 經${p.zh}：約保留 ${v}%（${g.ex}）`}</title></rect>
+          <text x={LW+CW*j+CW/2} y={y+RH/2+5} textAnchor="middle" fontSize={13} fontWeight={800} fill="#fff">{v}%</text></g>;})}
+      </g>;})}
+    </svg>
+  );
+}
+
+function DecayChart({proc,temp,ph}){
+  const W=760,H=320,ML=50,MR=150,MT=14,MB=40,N=12;
+  const sx=m=>ML+m/N*(W-ML-MR),sy=v=>MT+(1-v/100)*(H-MT-MB);
+  const q10=Math.pow(2,(temp-25)/10);
+  const acidF=ph<4?Math.pow(10,(4-ph)*.38):1;
+  const series=AROMA_GROUPS.map(g=>{const k=g.k*q10*(g.acid?acidF:1),r0=g.ret[proc];
+    const pts=Array.from({length:N+1},(_,m)=>r0*Math.exp(-k*m));
+    const half=k>0?Math.log(2)/k:Infinity;
+    return{g,pts,half,end:pts[N]};});
+  const path=pts=>pts.map((v,m)=>`${m?"L":"M"}${sx(m).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+  // 右側標籤避免重疊
+  const labs=[...series].sort((a,b)=>b.end-a.end);let last=-99;
+  labs.forEach(s=>{let y=sy(s.end)+4;if(y-last<13)y=last+13;s.ly=y;last=y;});
+  return(
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="殺菌後保存期間香氣衰減">
+      {[0,25,50,75,100].map(t=><g key={t}><line x1={ML} y1={sy(t)} x2={W-MR} y2={sy(t)} stroke="rgba(42,51,72,.6)" strokeDasharray="3,3"/>
+        <text x={ML-6} y={sy(t)+4} textAnchor="end" fontSize={10} fill="var(--muted)">{t}%</text></g>)}
+      {[0,3,6,9,12].map(m=><text key={m} x={sx(m)} y={H-MB+16} textAnchor="middle" fontSize={10} fill="var(--muted)">{m} 月</text>)}
+      <line x1={ML} y1={sy(50)} x2={W-MR} y2={sy(50)} stroke="#D97706" strokeDasharray="6,3"/>
+      <text x={ML+4} y={sy(50)-5} fontSize={10} fill="#D97706">剩一半：明顯「沒味道」</text>
+      <text x={(ML+W-MR)/2} y={H-6} textAnchor="middle" fontSize={11} fill="var(--muted)">殺菌後保存月數</text>
+      {series.map(s=><g key={s.g.id}>
+        <path d={path(s.pts)} fill="none" stroke={s.g.col} strokeWidth={2.5}/>
+        <circle cx={sx(0)} cy={sy(s.pts[0])} r={3.5} fill={s.g.col}/>
+        <text x={W-MR+8} y={s.ly} fontSize={11} fill={s.g.col}>{s.g.zh.replace(/（.*）/,"")} {Math.round(s.end)}%</text></g>)}
+    </svg>
+  );
+}
+
+function JuiceTab(){
+  const [brix,setBrix]=useState(11);
+  const [acid,setAcid]=useState(.8);
+  const [proc,setProc]=useState("hot");
+  const [temp,setTemp]=useState(25);
+  const [ph,setPh]=useState(3.6);
+  const ratio=acid>0?brix/acid:0;
+  const hint=ratio<10?"偏酸：果香酯類與柑橘味會更尖銳，可考慮提高甜度或加香草醛、乙基麥芽酚等圓潤甜感香料。"
+    :ratio>18?"偏甜：口感容易「膩、平」，果香感變弱，可提高酸度或加強酯類、柑橘前調。"
+    :"多數果汁的常見區間，酸甜平衡。";
+  const q10=Math.pow(2,(temp-25)/10),acidF=ph<4?Math.pow(10,(4-ph)*.38):1;
+  const est=AROMA_GROUPS.map(g=>{const k=g.k*q10*(g.acid?acidF:1);return{g,half:Math.log(2)/k};}).sort((a,b)=>a.half-b.half);
+  return(
+    <div>
+      <Head lbl="Juice Applications" title="果汁應用：糖酸比與殺菌後的香氣損失"
+        sub="果汁香精不能只看香型：糖酸比會改變香氣被感受到的方式，殺菌與保存會讓不同香氣以不同速度消失。"/>
+      <div className="grid-side" style={{marginBottom:14}}>
+        <div className="card" style={{padding:16}}>
+          <div className="lbl" style={{marginBottom:4}}>常見果汁糖酸比</div>
+          <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:6}}>橫條為常用範圍，圓點為理想值；橘線是你在右邊輸入的配方。</div>
+          <div className="scroll-x"><RatioChart ratio={ratio}/></div>
+          <div style={{fontSize:".62rem",color:"var(--muted)",marginTop:4}}>
+            來源：<a href={JUICE_SRC.FAO} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>FAO 果蔬加工手冊</a>（果汁飲料常用糖酸比）；
+            柳橙汁消費者偏好約 15、美國 A 級 12.5–20.5，見 <a href={JUICE_SRC.TP} target="_blank" rel="noopener" style={{color:"#8BA3C7"}}>Tetra Pak Orange Book</a>。品種與成熟度差異大。</div>
+        </div>
+        <div className="card" style={{padding:16}}>
+          <div className="lbl" style={{marginBottom:8}}>糖酸比計算</div>
+          <label style={{fontSize:".66rem",color:"var(--muted)"}}>糖度 °Brix<input className="inp" type="number" step=".1" value={brix} onChange={e=>setBrix(Number(e.target.value))}/></label>
+          <label style={{fontSize:".66rem",color:"var(--muted)",display:"block",marginTop:6}}>可滴定酸度 %（以檸檬酸計）<input className="inp" type="number" step=".05" value={acid} onChange={e=>setAcid(Number(e.target.value))}/></label>
+          <div style={{fontSize:"2rem",fontWeight:900,color:"#8BA3C7",marginTop:10}}>{ratio.toFixed(1)}</div>
+          <div style={{fontSize:".74rem",color:"var(--txt2)",lineHeight:1.7}}>{hint}</div>
+          {brix<7&&<div style={{fontSize:".7rem",color:"#FCD34D",marginTop:4}}>糖度低於約 7°Brix 容易被認為「水水的」。</div>}
+          {acid>1.2&&<div style={{fontSize:".7rem",color:"#FCD34D",marginTop:4}}>酸度高於約 1.2% 會明顯偏酸。</div>}
+        </div>
+      </div>
+      <div className="card" style={{padding:16,marginBottom:14}}>
+        <div className="lbl" style={{marginBottom:6}}>果汁應用注意事項</div>
+        <div className="grid-cards">
+          {[
+            ["糖酸比與香氣感受","甜度會放大果香的感受，減糖產品常覺得「香味變弱」，需要調整香精或加甜感香料補強。"],
+            ["酸度與香精穩定","pH 越低，酯類水解、檸檬醛降解越快；pH 3.5 以下的檸檬、百香果飲料要特別評估保存期。"],
+            ["減糖配方","糖減少後糖酸比下降，酸感變突出，可同步降酸或使用天然甜感修飾香料。"],
+            ["殺菌後補香","把加熱時跑掉的前調用無菌添加或冷卻後添加補回；濃縮果汁可回收蒸發的香氣（回收香精）再加回。"],
+            ["包材吸附","PET 瓶與瓶蓋墊片會吸走檸檬烯等柑橘香氣；長保存期產品要做包材相容性測試。"],
+            ["混濁與分層","柑橘油溶性香氣在透明果汁中要用乳化香精或水溶性香精，避免浮油與白濁。"],
+          ].map(([t,d])=><div key={t} style={{background:"var(--bg)",borderRadius:8,padding:11}}>
+            <div style={{fontWeight:700,fontSize:".8rem",marginBottom:4}}>{t}</div>
+            <div style={{fontSize:".72rem",color:"var(--txt2)",lineHeight:1.7}}>{d}</div></div>)}
+        </div>
+      </div>
+      <div className="card" style={{padding:16,marginBottom:14}}>
+        <div className="lbl" style={{marginBottom:4}}>殺菌後各類香氣保留率</div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:6}}>綠色保留多、紅色流失多。滑鼠移到格子上看代表分子。</div>
+        <div className="scroll-x"><RetentionMatrix/></div>
+      </div>
+      <div className="card" style={{padding:16}}>
+        <div className="lbl" style={{marginBottom:4}}>殺菌後保存期間的香氣衰減速度</div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",marginBottom:8}}>選殺菌方式、保存溫度與 pH，看香氣在 12 個月內怎麼掉。溫度每高 10°C，衰減約快一倍。</div>
+        <div style={{display:"flex",gap:14,flexWrap:"wrap",marginBottom:10,alignItems:"center"}}>
+          <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>{STERIL.map(p=><button key={p.id} className={`btn${proc===p.id?" on":""}`} onClick={()=>setProc(p.id)}>{p.zh}</button>)}</div>
+          <label style={{fontSize:".7rem",color:"var(--txt2)",minWidth:170}}>保存溫度 {temp}°C<input type="range" min={4} max={40} step={1} value={temp} onChange={e=>setTemp(Number(e.target.value))}/></label>
+          <label style={{fontSize:".7rem",color:"var(--txt2)",minWidth:170}}>pH {ph.toFixed(1)}<input type="range" min={2.5} max={6} step={.1} value={ph} onChange={e=>setPh(Number(e.target.value))}/></label>
+        </div>
+        <div className="scroll-x"><DecayChart proc={proc} temp={temp} ph={ph}/></div>
+        <div style={{fontSize:".74rem",color:"var(--txt2)",marginTop:8}}>
+          <b>半衰期（剩一半所需月數）最短：</b>{est.slice(0,3).map(e=>`${e.g.zh.replace(/（.*）/,"")} 約 ${e.half<1?"<1":e.half.toFixed(1)} 個月`).join("、")}
+        </div>
+        <div style={{marginTop:8}}>{AROMA_GROUPS.map(g=><div key={g.id} style={{fontSize:".68rem",color:"var(--muted)",lineHeight:1.7}}>
+          <span style={{color:g.col}}>●</span> <b style={{color:"var(--txt2)"}}>{g.zh}</b>（{g.ex}）：{g.note}</div>)}</div>
+        <div className="note" style={{marginTop:10}}>保留率與衰減速度為依香氣類別特性整理的示意值，用來比較趨勢與溝通；實際數值會因配方、設備、包材與溶氧量而不同，需以加速保存試驗與 GC 分析確認。</div>
       </div>
     </div>
   );

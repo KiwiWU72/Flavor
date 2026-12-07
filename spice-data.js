@@ -244,3 +244,36 @@ function treeAdvice(a){
   if(a.label==="yes"){r.why.push("選天然香料或天然萃取物；溶劑與載體也要符合天然標示規定");}
   return r;
 }
+
+/* ---------- 果汁：糖酸比（°Brix / 酸度） ---------- */
+// FAO《Fruit and vegetable processing》表列果汁飲料常用糖酸比；柳橙另附 Tetra Pak Orange Book 與 USDA Grade A
+const JUICE_RATIO = [
+  {id:"orange",zh:"柳橙",lo:10,hi:14,ideal:12,src:"FAO"},
+  {id:"apple",zh:"蘋果",lo:10,hi:18,ideal:15,src:"FAO"},
+  {id:"pineapple",zh:"鳳梨",lo:10,hi:16,ideal:16,src:"FAO"},
+  {id:"passion",zh:"百香果（加糖稀釋）",lo:8,hi:15,ideal:null,src:"FAO"},
+  {id:"guava",zh:"芭樂",lo:5,hi:12,ideal:null,src:"FAO"},
+  {id:"mango",zh:"芒果（常需加酸）",lo:30,hi:50,ideal:null,src:"FAO"},
+];
+const JUICE_SRC = {
+  FAO:"https://www.fao.org/3/Y2515E/y2515e10.htm",
+  TP:"https://orangebook.tetrapak.com/chapter/orange-juice-quality-and-categories",
+};
+
+/* ---------- 殺菌後香氣保留（示意值） ---------- */
+// ret：殺菌當下保留 %；k：25°C、pH 4 時每月衰減速率（一階）；acid：是否對酸特別敏感（pH 越低衰減越快）
+const STERIL = [
+  {id:"past",zh:"巴氏殺菌",cond:"72–85°C，15 秒–30 分"},
+  {id:"hot", zh:"熱充填",  cond:"85–95°C，30 秒–5 分＋冷卻"},
+  {id:"uht", zh:"UHT",     cond:"135–150°C，2–8 秒"},
+  {id:"retort",zh:"殺菌釜",cond:"115–125°C，15–60 分"},
+];
+const AROMA_GROUPS = [
+  {id:"ester", zh:"酯類（果香前調）",   ex:"丁酸乙酯、乙酸異戊酯", col:"#7A9E87", ret:{past:85,hot:72,uht:70,retort:25}, k:.045, acid:true,  note:"最易揮發也最易水解，酸性下會產生丁酸等異味"},
+  {id:"green", zh:"青香醇醛",           ex:"順-3-己烯醇",         col:"#5A8A8A", ret:{past:80,hot:68,uht:65,retort:20}, k:.02,  acid:false, note:"「現榨感」來源，加熱後最先消失"},
+  {id:"citral",zh:"檸檬醛（柑橘）",     ex:"檸檬醛",              col:"#C4C470", ret:{past:90,hot:80,uht:78,retort:40}, k:.08,  acid:true,  note:"酸性下會環化降解，產生藥味、老化味"},
+  {id:"terp",  zh:"萜烯（柑橘皮油）",   ex:"檸檬烯",              col:"#D9A53F", ret:{past:88,hot:80,uht:80,retort:45}, k:.03,  acid:false, note:"易氧化，也會被 PET 瓶與瓶蓋吸附（風味吸附）"},
+  {id:"terpol",zh:"萜醇（花香）",       ex:"芳樟醇、香葉醇",      col:"#6B7FA3", ret:{past:90,hot:84,uht:82,retort:50}, k:.02,  acid:true,  note:"酸性下會轉成其他萜醇，花香變調"},
+  {id:"lact",  zh:"內酯（桃、椰）",     ex:"γ-壬內酯",            col:"#8AA8A8", ret:{past:95,hot:92,uht:90,retort:75}, k:.01,  acid:false, note:"耐熱，適合當殺菌後仍要保留的骨架"},
+  {id:"furan", zh:"呋喃酮／香草醛（甜感）",ex:"草莓呋喃酮、香草醛",col:"#A87BA8", ret:{past:97,hot:95,uht:93,retort:80}, k:.006, acid:false, note:"最耐熱；但長期保存可能褐變"},
+];
